@@ -319,8 +319,8 @@
 
   // MARK: - Focus
 
-  var Z = {TOP: 'top', CARDS: 'cards', SHELF: 'shelf', DRAWER: 'drawer', APPS: 'apps', SETTINGS: 'settings', EDIT: 'edit', LANG: 'lang', CITY: 'city', KEY: 'key', ABOUT: 'about', CAMS: 'cams', CAM: 'cam'};
-  var st = {zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0, cam: 0};
+  var Z = {TOP: 'top', CARDS: 'cards', SHELF: 'shelf', DRAWER: 'drawer', APPS: 'apps', SETTINGS: 'settings', EDIT: 'edit', LANG: 'lang', CITY: 'city', KEY: 'key', ABOUT: 'about', CAMS: 'cams', CAM: 'cam', LIGHTS: 'lights'};
+  var st = {zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0, cam: 0, light: 0};
   var cards = [];
 
   function sheetOpen() { return st.zone === Z.APPS || st.zone === Z.SETTINGS || st.zone === Z.EDIT || st.zone === Z.LANG || st.zone === Z.CITY || st.zone === Z.KEY || st.zone === Z.ABOUT; }
@@ -343,6 +343,8 @@
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.SHELF && st.shelf === i);
     list = $('cams').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.CAMS && st.cam === i);
+    list = $('lights').children;
+    for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.LIGHTS && st.light === i);
     revealShelf();
     list = document.querySelectorAll('#drawer .key');
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.DRAWER && st.drawer === i);
@@ -427,7 +429,7 @@
     var list = picksShown() ? Data.picks(TAB_KIND[st.tab]) : [];
     var holder = $('cards');
     setClass(body, 'no-picks', !list.length);
-    if (list.length && st.zone === Z.CAMS) st.zone = Z.SHELF;   // the picks take the cameras' place
+    if (list.length && (st.zone === Z.CAMS || st.zone === Z.LIGHTS)) st.zone = Z.SHELF;   // the picks take their place
     setClass(body, 'no-key', !picksShown());   // as on Android: no title or tabs that could never show anything
     if (!picksShown() && st.zone === Z.TOP && st.top < 3) st.top = 3;
     var same = list.length === cards.length;
@@ -516,6 +518,34 @@
     el('span', 'temp', now, Data.degrees(w.temp));
     el('div', 'cond', wx, Data.condition(w.code, w.isDay) + (Data.city ? ' · ' + Data.city : ''));
   }
+
+  // MARK: - Lights: Kasa switches as toggles under the calendar (kasa_user, lights; kasa.js)
+
+  function lightsShown() { return Kasa.lights.length > 0 && !cards.length; }
+
+  /** Once, at the start: a pill per light, its dot lit while it's on; Kasa.onChange keeps them current. */
+  function renderLights() {
+    var holder = $('lights');
+    for (var i = 0; i < Kasa.lights.length; i++) {
+      var pill = el('div', 'light', holder);
+      pill.style.left = i * 290 + 'px';
+      el('span', 'dot', pill);
+      el('span', 'label', pill, Kasa.lights[i].label);
+      hover(pill, Z.LIGHTS, i);
+    }
+    updateLights();
+  }
+
+  function updateLights() {
+    var pills = $('lights').children;
+    for (var i = 0; i < pills.length; i++) {
+      setClass(pills[i], 'on', Kasa.lights[i].on === true);
+      setClass(pills[i], 'unknown', Kasa.lights[i].on === null);   // not read yet, or out of reach
+      setClass(pills[i], 'busy', Kasa.lights[i].busy);
+    }
+  }
+
+  Kasa.onChange(updateLights);
 
   // MARK: - Calendar: the next two events under the clock (calendar_urls, calendar.js)
 
@@ -1332,6 +1362,9 @@
       case Z.CAM:
         closeCam();
         return;
+      case Z.LIGHTS:
+        Kasa.toggle(st.light);
+        return;
     }
   }
 
@@ -1356,7 +1389,10 @@
         else if (dy > 0) { openDrawer(); return; }
         else if (dy < 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = nearest(cardNodes, centerX(tiles[st.shelf])); }
-          else if (camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(tiles[st.shelf])); }
+          else if (lightsShown() && (!camsShown() || centerX(tiles[st.shelf]) < 990)) {   // the left half: the lights
+            st.zone = Z.LIGHTS;
+            st.light = nearest($('lights').children, centerX(tiles[st.shelf]));
+          } else if (camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(tiles[st.shelf])); }
           else { st.zone = Z.TOP; st.top = picksShown() ? st.tab : 3; }
         }
         break;
@@ -1379,6 +1415,7 @@
         var camTiles = $('cams').children, camRow = Math.floor(st.cam / 2), camLast = Math.ceil(camTiles.length / 2) - 1;
         if (dx) {
           if (st.cam + dx >= 0 && st.cam + dx < camTiles.length && Math.floor((st.cam + dx) / 2) === camRow) st.cam += dx;
+          else if (dx < 0 && st.cam % 2 === 0 && lightsShown()) { st.zone = Z.LIGHTS; st.light = Kasa.lights.length - 1; }
         } else if (dy < 0) {
           if (camRow > 0) st.cam -= 2;
           else { st.zone = Z.TOP; st.top = 3 + nearest($('buttons').children, centerX(camTiles[st.cam])); }
@@ -1389,6 +1426,14 @@
         break;
       case Z.CAM:
         if (dx) { st.cam = (st.cam + dx + CAMS.length) % CAMS.length; showCam(); }
+        break;
+      case Z.LIGHTS:
+        var pills = $('lights').children;
+        if (dx) {
+          if (st.light + dx >= 0 && st.light + dx < pills.length) st.light += dx;
+          else if (dx > 0 && camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, 0); }
+        } else if (dy < 0) { st.zone = Z.TOP; st.top = picksShown() ? st.tab : 3; }
+        else if (dy > 0 && shelf.length) { st.zone = Z.SHELF; st.shelf = nearest(tiles, centerX(pills[st.light])); }
         break;
       case Z.DRAWER:
         if (dx) st.drawer = Math.max(0, Math.min(drawerItems.length - 1, st.drawer + dx));
@@ -1461,6 +1506,7 @@
       else if (zone === Z.CITY) st.city = index;
       else if (zone === Z.KEY) st.key = index;
       else if (zone === Z.CAMS) st.cam = index;
+      else if (zone === Z.LIGHTS) st.light = index;
       updateFocus();
     };
     node.onclick = function () { node.onmouseover(); activate(); };
@@ -1881,6 +1927,7 @@
   renderTop();
   tickClock();
   renderCams();
+  renderLights();
   loadApps(function () {
     renderAll();
     restInDrawer();
