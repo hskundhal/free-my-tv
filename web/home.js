@@ -1548,10 +1548,10 @@
 
   /**
    * cameras in config.properties: a 2×2 grid of their snapshots right of the clock (where the clock is: without picks),
-   * each asked for again 5 s after the last one came; OK shows one full screen, a new snapshot as soon as the last is in.
+   * each asked for again 2 s after the last one came; OK shows one full screen, a new snapshot as soon as the last is in.
    * Snapshots, not video: the TV's player doesn't open these cameras' RTSP streams.
    */
-  var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 5000, CAM_WAIT = 8000, camSeq = 0;
+  var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 2000, CAM_WAIT = 8000, camSeq = 0;
 
   function camURL(cam) {
     return 'http://' + cam.host + '/tmpfs/auto.jpg?usr=' + encodeURIComponent(CONFIG.cameraUser || '') +
@@ -1606,7 +1606,7 @@
     }
   }
 
-  /** One tile: its camera's next snapshot 5 s after the last one came (or didn't), while the grid is in sight. */
+  /** One tile: its camera's next snapshot 2 s after the last one came (or didn't), while the grid is in sight. */
   function camLoop(i) {
     var started = Date.now();
     function again() { setTimeout(function () { camLoop(i); }, Math.max(0, CAM_EVERY - (Date.now() - started))); }
