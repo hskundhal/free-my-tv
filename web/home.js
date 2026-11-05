@@ -493,6 +493,18 @@
     c.lastChild.textContent = formatDate('format|EEEE, MMMM d', d.getTime());
   }
 
+  /** Beside the time: the weather now, with the condition and city below, from the drawer card's forecast. */
+  function renderClockWeather() {
+    var wx = $('clock').children[1];
+    wx.innerHTML = '';
+    var w = Prefs.weather() && Data.weather;
+    if (!w) return;
+    var now = el('div', 'now', wx);
+    sym(Data.symbol(w.code, w.isDay), now);
+    el('span', 'temp', now, Data.degrees(w.temp));
+    el('div', 'cond', wx, Data.condition(w.code, w.isDay) + (Data.city ? ' · ' + Data.city : ''));
+  }
+
   /** On the minute, so the clock never runs late (the 30-second refresh could, by up to 30 s). */
   function tickClock() {
     renderClock();
@@ -623,6 +635,8 @@
       q.style.width = (1840 - left) + 'px';
       renderPrices(q, coins);
     }
+    // The weather beside the clock follows the same forecast and switches as the card.
+    renderClockWeather();
   }
 
   function renderWeather(card) {
