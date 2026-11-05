@@ -422,8 +422,8 @@
 
   // MARK: - Picks and background
 
-  /** picks=false in config.properties: no picks on the home screen (the clock instead), though they're still fetched. */
-  function picksShown() { return Data.hasKey() && CONFIG.picks !== false; }
+  /** Home Settings → Picks off (picks=false at first): the clock in their place, though they're still fetched. */
+  function picksShown() { return Data.hasKey() && Prefs.showPicks(); }
 
   function renderCards() {
     var list = picksShown() ? Data.picks(TAB_KIND[st.tab]) : [];
@@ -818,6 +818,8 @@
         step: function (d) { cycle('temperature', ['auto', 'C', 'F'], unit, d); renderPanels(); }},
       {label: tr('Theme'), value: theme === 'light' ? tr('Light') : theme === 'dark' ? tr('Dark') : auto,
         step: function (d) { cycle('theme', ['auto', 'light', 'dark'], theme, d); checkNight(); }},
+      {label: tr('Picks'), toggle: Prefs.showPicks(),
+        step: function () { Prefs.set('showPicks', !Prefs.showPicks()); renderCards(); }},
       {label: tr('Picks per tab'), value: String(Prefs.cards()),
         step: function (d) { Prefs.set('cards', 3 + (Prefs.cards() - 3 + (d || 1) + 4) % 4); renderCards(); }},
       {label: tr('Watch from the screensaver'), toggle: Prefs.saverWatch(),
