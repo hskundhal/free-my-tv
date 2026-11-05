@@ -518,13 +518,13 @@
 
   // MARK: - Calendar: the next two events under the clock (calendar_urls, calendar.js)
 
-  /** When an event is: today its time (nothing for a whole day), this week the weekday too, later its date. */
+  /** When an event is: today its time (nothing for a whole day), this week the weekday too, later its date too. */
   function eventWhen(e) {
     var now = new Date(), d = new Date(e.at), time = e.day ? '' : formatDate('format|h:mm a', e.at);
     var days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     if (days <= 0) return time;
-    if (days < 7) return formatDate('format|EEE', e.at) + (time ? ' ' + time : '');
-    return formatDate('format|EEEE, MMMM d', e.at);
+    var day = days < 7 ? formatDate('format|EEE', e.at) : formatDate('format|EEEE, MMMM d', e.at);
+    return day + (time ? ' ' + time : '');
   }
 
   function renderEvents() {
@@ -1580,17 +1580,17 @@
     var photos = CONFIG.photoBackground ? saverPhotos() : [];
     if (!photos.length) return;
     photoAt = (photoAt + 1) % photos.length;
-    var pick = photos[photoAt], url = Data.image(pick.backdrop, 'w300');   // plenty for the 192-wide first step
+    var pick = photos[photoAt], url = Data.image(pick.backdrop, 'w780');   // enough for the 480-wide first step
     if (url === photoUrl) return;
     var img = new Image();
     img.onload = function () {
       var layers = document.querySelectorAll('#sky .photo'), back = layers[1 - photoFront];
       photoUrl = url;
       $('photoname').textContent = pick.title;
-      // 192 wide, then the 384-wide canvas, then the screen: each step smooths the last, a light, even blur, no blocks.
+      // 480 wide, then the 960-wide canvas, then the screen: each step smooths the last, the photo clear, a touch soft.
       var tiny = document.createElement('canvas');
-      tiny.width = 192;
-      tiny.height = 108;
+      tiny.width = 480;
+      tiny.height = 270;
       tiny.getContext('2d').drawImage(img, 0, 0, tiny.width, tiny.height);
       back.getContext('2d').drawImage(tiny, 0, 0, back.width, back.height);
       setClass(back, 'on', true);

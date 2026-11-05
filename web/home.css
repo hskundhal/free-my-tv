@@ -65,8 +65,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #sky .night { opacity: 1; }
 .night #sky .veil { background: rgba(11, 11, 13, 0.78); }
 .night #sky .lift { background: #000; }
-/* photo_background: the picks' photos, crossfading: drawn tiny and stretched, so blurred (no blur filter, which older
-   TVs can't afford full screen), and only partly over the night gradient; with the night look, and a shade
+/* photo_background: the picks' photos, crossfading: drawn at half size and stretched, a touch soft (no blur filter,
+   which older TVs can't afford full screen), and mostly over the night gradient; with the night look, and a shade
    darker at the left (the clock) and the bottom (the shelf) instead of the veil. */
 #sky .photo { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; opacity: 0; -webkit-transition: opacity 2s; transition: opacity 2s; }
 #sky .photo.on { opacity: 0.9; }
