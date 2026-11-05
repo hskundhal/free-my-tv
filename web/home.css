@@ -65,10 +65,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #sky .night { opacity: 1; }
 .night #sky .veil { background: rgba(11, 11, 13, 0.78); }
 .night #sky .lift { background: #000; }
-/* photo_background: the picks' photos, sharp, crossfading; with the night look, and a shade darker at the left (the
-   clock) and the bottom (the shelf) instead of the veil. */
-#sky .photo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; -webkit-transition: opacity 2s; transition: opacity 2s; }
-#sky .photo.on { opacity: 1; }
+/* photo_background: the picks' photos, crossfading: drawn tiny and stretched, so blurred (no blur filter, which older
+   TVs can't afford full screen), and only partly over the night gradient; with the night look, and a shade
+   darker at the left (the clock) and the bottom (the shelf) instead of the veil. */
+#sky .photo { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; opacity: 0; -webkit-transition: opacity 2s; transition: opacity 2s; }
+#sky .photo.on { opacity: 0.7; }
 #sky .scrim {
   position: absolute;
   left: 0;
@@ -339,6 +340,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clock .wx .cond { max-width: 420px; overflow: hidden; text-overflow: ellipsis; margin-top: 12px; font-size: 32px; font-weight: 500; line-height: 1.2; color: #6E6E73; }
 .night #clock .wx .cond { color: rgba(245, 245, 247, 0.62); }
 
+/* calendar_urls: the next two events under the clock's date, smaller than it: a dot, when, and the title. */
+#events { position: absolute; left: 78px; top: 578px; width: 900px; display: none; }
+.no-picks #events { display: block; }
+#events .ev { position: relative; padding-left: 28px; font-size: 28px; font-weight: 500; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1D1D1F; }
+#events .ev::before { content: ''; position: absolute; left: 2px; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #0A84FF; }
+#events .when { font-weight: 600; margin-right: 14px; }
+#events .title { color: #6E6E73; }
+.night #events .ev { color: #F5F5F7; }
+.night #events .title { color: rgba(245, 245, 247, 0.72); }
+.photo-bg #events { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
+
 /* MARK: - Cameras: a 2×2 grid of their snapshots right of the clock (as the clock, only without picks), one full screen */
 
 #cams { position: absolute; left: 1000px; top: 300px; width: 840px; height: 482px; display: none; }
@@ -355,7 +367,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .cam img { display: block; width: 100%; height: 100%; }
-.cam .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 18px 12px; font-size: 24px; font-weight: 600; color: #FFF; white-space: nowrap; background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6)); background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6)); }
 .cam.off img, #camview.off img { opacity: 0.35; }
 .cam.focus { -webkit-transform: scale(1.05); transform: scale(1.05); box-shadow: 0 0 0 5px #FFF, 0 24px 46px rgba(0, 0, 0, 0.34); z-index: 2; }
 #camview { z-index: 3; background: #000; display: none; }
@@ -407,6 +418,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tile img { position: absolute; left: 50%; top: 50%; max-width: 76%; max-height: 62%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
 /* a logo lifted off the TV's icon (home.js): as large as the tile allows */
 .tile img.logo { width: 70%; height: 50%; max-width: none; max-height: none; object-fit: contain; }
+/* A named input's symbol (input_names: IPTV's TV) above its name, on the shelf and in All Apps. */
+.tile .sym.mark, .face .sym.mark { position: absolute; left: 50%; top: 14%; width: 30%; height: 36%; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+.tile.marked .word, .face.marked .word { top: 72%; }
 .tile .word {
   position: absolute;
   left: 8%;

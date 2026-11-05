@@ -262,6 +262,10 @@
     paint(box, top, bottom);
     var word = el('div', 'word', box, app.title);
     if (wordSize) word.style.fontSize = wordSize + 'px';
+    if (app.symbol) {   // a named input's symbol, above its name
+      sym(app.symbol, box).className += ' mark';
+      setClass(box, 'marked', true);
+    }
     if (app.icon) {
       var img = el('img', '', box), url = app.icon;
       word.style.visibility = 'hidden';
@@ -296,8 +300,8 @@
     } else if (WANTED.length) {
       for (var w = 0; w < WANTED.length; w++) {
         for (var k = 0; k < apps.length; k++) {
-          var id = apps[k].id.toLowerCase(), title = apps[k].title.toLowerCase();
-          if ((id.indexOf(WANTED[w]) >= 0 || title.indexOf(WANTED[w]) >= 0) && out.indexOf(apps[k]) < 0) { out.push(apps[k]); break; }
+          var id = apps[k].id.toLowerCase(), title = apps[k].title.toLowerCase(), aka = (apps[k].aka || '').toLowerCase();
+          if ((id.indexOf(WANTED[w]) >= 0 || title.indexOf(WANTED[w]) >= 0 || aka.indexOf(WANTED[w]) >= 0) && out.indexOf(apps[k]) < 0) { out.push(apps[k]); break; }
         }
       }
       if (!out.length) out = apps.slice(0, FEW_APPS);
@@ -511,8 +515,32 @@
     el('div', 'cond', wx, Data.condition(w.code, w.isDay) + (Data.city ? ' · ' + Data.city : ''));
   }
 
+  // MARK: - Calendar: the next two events under the clock (calendar_urls, calendar.js)
+
+  /** When an event is: today its time (nothing for a whole day), this week the weekday too, later its date. */
+  function eventWhen(e) {
+    var now = new Date(), d = new Date(e.at), time = e.day ? '' : formatDate('format|h:mm a', e.at);
+    var days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    if (days <= 0) return time;
+    if (days < 7) return formatDate('format|EEE', e.at) + (time ? ' ' + time : '');
+    return formatDate('format|EEEE, MMMM d', e.at);
+  }
+
+  function renderEvents() {
+    var box = $('events'), list = Calendar.next(2);
+    box.innerHTML = '';
+    for (var i = 0; i < list.length; i++) {
+      var row = el('div', 'ev', box), when = eventWhen(list[i]);
+      if (when) el('span', 'when', row, when);
+      el('span', 'title', row, list[i].title);
+    }
+  }
+
+  Calendar.onChange(renderEvents);
+
   /** On the minute, so the clock never runs late (the 30-second refresh could, by up to 30 s). */
   function tickClock() {
+    renderEvents();   // an event that has ended gives way to the next
     renderClock();
     setTimeout(tickClock, 60000 - Date.now() % 60000 + 50);
   }
@@ -1493,7 +1521,6 @@
       tile.style.left = (i % 2) * 430 + 'px';
       tile.style.top = Math.floor(i / 2) * 251 + 'px';
       el('img', '', tile);
-      el('div', 'name', tile, CAMS[i].name);
       hover(tile, Z.CAMS, i);
       // Half a second apart: all four at once while the app starts, some took longer than CAM_WAIT.
       setTimeout(camLoop.bind(null, i), i * 500);
@@ -1529,7 +1556,7 @@
     if (last) img.src = last;
     else img.removeAttribute('src');
     setClass(view, 'off', false);
-    view.lastChild.textContent = cam.name + '   ' + (st.cam + 1) + ' / ' + CAMS.length;
+    view.lastChild.textContent = (st.cam + 1) + ' / ' + CAMS.length;
     (function next() {
       if (seq !== camSeq) return;
       snapshot(cam, img, function (ok) { setTimeout(next, ok ? 0 : CAM_EVERY); });
@@ -1552,13 +1579,18 @@
     var photos = CONFIG.photoBackground ? saverPhotos() : [];
     if (!photos.length) return;
     photoAt = (photoAt + 1) % photos.length;
-    var url = Data.image(photos[photoAt].backdrop, 'original');
+    var url = Data.image(photos[photoAt].backdrop, 'w300');   // plenty for the 160-wide canvas
     if (url === photoUrl) return;
     var img = new Image();
     img.onload = function () {
       var layers = document.querySelectorAll('#sky .photo'), back = layers[1 - photoFront];
       photoUrl = url;
-      back.style.backgroundImage = 'url(' + url + ')';
+      // 48 wide, then the 160-wide canvas, then the screen: each step smooths the last, an even blur with no blocks.
+      var tiny = document.createElement('canvas');
+      tiny.width = 48;
+      tiny.height = 27;
+      tiny.getContext('2d').drawImage(img, 0, 0, tiny.width, tiny.height);
+      back.getContext('2d').drawImage(tiny, 0, 0, back.width, back.height);
       setClass(back, 'on', true);
       setClass(layers[photoFront], 'on', false);
       photoFront = 1 - photoFront;
@@ -1727,11 +1759,30 @@
     });
   }
 
-  /** The HDMI inputs as the shelf, its editor and All Apps have them: opened as apps are, by their id (TV.launch). */
+  /** input_names in config.properties: what's on an input, by its name: its color, and its logo or a symbol. */
+  var INPUT_LOOKS = [
+    [/nintendo|switch/i, '#E60012', 'icons/nintendo.svg', ''],
+    [/playstation|^ps\d/i, '#0070D1', '', 'gamepad'],
+    [/xbox/i, '#107C10', '', 'gamepad'],
+    [/iptv|cable|set.?top/i, '#5B4FE0', '', 'live_tv']
+  ];
+
+  /**
+   * The HDMI inputs as the shelf, its editor and All Apps have them: opened as apps are, by their id (TV.launch). A
+   * named one (input_names) shows its name and look, and shelf_apps still finds it by "hdmi 1" (aka).
+   */
   function inputApps() {
-    var out = [];
+    var out = [], names = CONFIG.inputNames || {};
     for (var i = 0; i < inputs.length; i++) {
-      var x = inputs[i], app = {id: x.id, title: x.label, input: true};
+      var x = inputs[i], n = (/(\d)$/.exec(x.key) || [])[1], name = n && names[n];
+      var app = {id: x.id, title: name || x.label, aka: x.label, input: true};
+      for (var j = 0; name && j < INPUT_LOOKS.length; j++) {
+        if (!INPUT_LOOKS[j][0].test(name)) continue;
+        app.color = INPUT_LOOKS[j][1];
+        if (INPUT_LOOKS[j][2]) app.icon = INPUT_LOOKS[j][2];
+        if (INPUT_LOOKS[j][3]) app.symbol = INPUT_LOOKS[j][3];
+        break;
+      }
       if (x.key !== 'live' && !hidden(app)) out.push(app);
     }
     return out;

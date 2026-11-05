@@ -16,7 +16,7 @@ import translate  # noqa: E402  (the catalogues and the keys the web app uses)
 GENERIC = {'tmdbKey': '', 'tmdbRegion': '', 'latitude': '', 'longitude': '', 'city': '', 'language': 'auto',
            'currency': '', 'temperature': 'auto', 'theme': 'auto', 'showCrypto': True, 'hideAnimation': False, 'hideApps': [],
            'shelfApps': [], 'drawerFirst': False, 'cameras': [], 'cameraUser': '', 'cameraPassword': '', 'picks': True,
-           'photoBackground': False, 'screensaver': True, 'drawerInputs': True}
+           'photoBackground': False, 'screensaver': True, 'drawerInputs': True, 'calendars': [], 'inputNames': {}}
 
 
 def config_from_args(args):
@@ -74,17 +74,24 @@ def read_config(path):
         'photoBackground': values.get('photo_background', 'false').lower() == 'true',
         'screensaver': values.get('screensaver', 'true').lower() != 'false',
         'drawerInputs': values.get('drawer_inputs', 'true').lower() != 'false',
+        'calendars': [u for u in re.split(r'[\s,]+', values.get('calendar_urls', '')) if u],
+        'inputNames': input_names(values.get('input_names', '')),
     }
 
 
-def cameras(value):
-    """cameras=192.168.1.60, 192.168.1.61 Garage: each camera's address, then its name (the address when there is none)."""
-    out = []
-    for item in (s.strip() for s in value.split(',')):
-        if item:
-            host, _, name = item.partition(' ')
-            out.append({'host': host, 'name': name.strip() or host})
+def input_names(value):
+    """input_names=hdmi 1 Nintendo, hdmi 2 IPTV: {"1": "Nintendo", "2": "IPTV"}, by the input's number."""
+    out = {}
+    for item in value.split(','):
+        m = re.match(r'\s*hdmi\s*(\d)\s+(.+?)\s*$', item, re.I)
+        if m:
+            out[m.group(1)] = m.group(2)
     return out
+
+
+def cameras(value):
+    """cameras=192.168.1.60, 192.168.1.61: the cameras' addresses (anything after one, up to its comma, is ignored)."""
+    return [{'host': s.split()[0]} for s in value.split(',') if s.strip()]
 
 
 def coins():
