@@ -1624,7 +1624,7 @@
    * light text: clear, partly cloudy, overcast or fog, rain, snow, storm; after sunset navy, whatever the sky.
    */
   var MOODS = [
-    [/^[01]$/, ['#2B5E9E', '#10264A']],
+    [/^[01]$/, ['#5A97D6', '#2C64A4']],   // a lighter sky, the sun's warm glow on it (renderFx 'sun')
     [/^2$/, ['#36536F', '#162435']],
     [/^(3|45|48)$/, ['#4A545E', '#1C2229']],
     [/^(5\d|6\d|8[0-2])$/, ['#1E5157', '#0A2126']],
@@ -1660,11 +1660,11 @@
     if (w.wind >= 30) return 'wind';
     if (/^(45|48)$/.test(c)) return 'fog';
     if (/^[23]$/.test(c)) return 'clouds';
-    return night ? 'stars' : '';
+    return night ? 'stars' : 'sun';
   }
 
   // How many of each, and how long one takes to go by (seconds, from - to): few, small and slow, behind everything.
-  var FX = {rain: [26, 0.7, 1.1], drizzle: [14, 1.1, 1.6], storm: [30, 0.6, 0.9], snow: [28, 9, 16], wind: [8, 5, 9],
+  var FX = {sun: [1, 9, 9], rain: [26, 0.7, 1.1], drizzle: [14, 1.1, 1.6], storm: [30, 0.6, 0.9], snow: [28, 9, 16], wind: [8, 5, 9],
     fog: [3, 40, 60], clouds: [3, 120, 200], stars: [26, 2, 5]};
   var fxNow = null;
 
@@ -1679,7 +1679,7 @@
       var p = el('i', '', box), s = spec[1] + r() * (spec[2] - spec[1]);
       if (kind === 'fog' || kind === 'clouds') p.style.top = (6 + i * 28 + r() * 10) + '%';
       else if (kind === 'wind' || kind === 'stars') p.style.top = (6 + r() * (kind === 'stars' ? 60 : 80)) + '%';
-      if (kind !== 'wind' && kind !== 'clouds') p.style.left = (r() * 104 - 2) + '%';
+      if (kind !== 'wind' && kind !== 'clouds' && kind !== 'sun') p.style.left = (r() * 104 - 2) + '%';
       if (kind === 'snow' || kind === 'stars') p.style.width = p.style.height = (kind === 'snow' ? 5 + r() * 7 : 2 + r() * 2) + 'px';
       p.style.webkitAnimationDuration = p.style.animationDuration = s + 's';
       p.style.webkitAnimationDelay = p.style.animationDelay = -(r() * s) + 's';   // already on their way at the start
