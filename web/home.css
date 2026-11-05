@@ -69,7 +69,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
    TVs can't afford full screen), and only partly over the night gradient; with the night look, and a shade
    darker at the left (the clock) and the bottom (the shelf) instead of the veil. */
 #sky .photo { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; opacity: 0; -webkit-transition: opacity 2s; transition: opacity 2s; }
-#sky .photo.on { opacity: 0.7; }
+#sky .photo.on { opacity: 0.9; }
 #sky .scrim {
   position: absolute;
   left: 0;
@@ -79,8 +79,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: none;
   /* Down: darker under the buttons and the quotes, clear, then darker under the shelf. Across: the clock's side darkest;
      the photo dimmed everywhere, so a busy one stays a background. */
-  background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.62)), -webkit-linear-gradient(left, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.44));
-  background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.62)), linear-gradient(to right, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.44));
+  background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.5)), -webkit-linear-gradient(left, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.18) 52%, rgba(0, 0, 0, 0.24));
+  background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.5)), linear-gradient(to right, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.18) 52%, rgba(0, 0, 0, 0.24));
 }
 .photo-bg #sky .scrim { display: block; }
 .photo-bg #sky .veil { opacity: 0; }

@@ -1579,16 +1579,16 @@
     var photos = CONFIG.photoBackground ? saverPhotos() : [];
     if (!photos.length) return;
     photoAt = (photoAt + 1) % photos.length;
-    var url = Data.image(photos[photoAt].backdrop, 'w300');   // plenty for the 160-wide canvas
+    var url = Data.image(photos[photoAt].backdrop, 'w300');   // plenty for the 192-wide first step
     if (url === photoUrl) return;
     var img = new Image();
     img.onload = function () {
       var layers = document.querySelectorAll('#sky .photo'), back = layers[1 - photoFront];
       photoUrl = url;
-      // 48 wide, then the 160-wide canvas, then the screen: each step smooths the last, an even blur with no blocks.
+      // 192 wide, then the 384-wide canvas, then the screen: each step smooths the last, a light, even blur, no blocks.
       var tiny = document.createElement('canvas');
-      tiny.width = 48;
-      tiny.height = 27;
+      tiny.width = 192;
+      tiny.height = 108;
       tiny.getContext('2d').drawImage(img, 0, 0, tiny.width, tiny.height);
       back.getContext('2d').drawImage(tiny, 0, 0, back.width, back.height);
       setClass(back, 'on', true);
