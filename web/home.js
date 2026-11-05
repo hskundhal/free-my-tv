@@ -1625,8 +1625,9 @@
    */
   var MOODS = [
     [/^[01]$/, ['#5A97D6', '#2C64A4']],   // a lighter sky, the sun's warm glow on it (renderFx 'sun')
-    [/^2$/, ['#36536F', '#162435']],
-    [/^(3|45|48)$/, ['#4A545E', '#1C2229']],
+    [/^2$/, ['#5B86B3', '#2C5280']],          // partly cloudy: still blue
+    [/^3$/, ['#6A86A6', '#33485F']],          // overcast: a soft blue-gray, not slate
+    [/^(45|48)$/, ['#7B8B9D', '#3F4D5E']],    // fog: pearl
     [/^(5\d|6\d|8[0-2])$/, ['#1E5157', '#0A2126']],
     [/^(7\d|8[56])$/, ['#5A7893', '#213347']],
     [/^9\d$/, ['#3A3453', '#14111E']]
@@ -1665,26 +1666,70 @@
 
   // How many of each, and how long one takes to go by (seconds, from - to): few, small and slow, behind everything.
   var FX = {sun: [1, 9, 9], rain: [26, 0.7, 1.1], drizzle: [14, 1.1, 1.6], storm: [30, 0.6, 0.9], snow: [28, 9, 16], wind: [8, 5, 9],
-    fog: [3, 40, 60], clouds: [3, 120, 200], stars: [26, 2, 5]};
+    fog: [4, 22, 34], clouds: [5, 70, 130], stars: [26, 2, 5]};
   var fxNow = null;
 
   /** Builds the particles once per kind; CSS moves them (only transform and opacity animate on older TVs). */
   function renderFx(kind) {
     if (kind === fxNow) return;
     fxNow = kind;
-    var box = $('fx'), spec = FX[kind], r = Math.random;
+    var box = $('fx'), spec = FX[kind], r = Math.random, k;
     box.innerHTML = '';
     box.className = kind;
     for (var i = 0; spec && i < spec[0]; i++) {
       var p = el('i', '', box), s = spec[1] + r() * (spec[2] - spec[1]);
-      if (kind === 'fog' || kind === 'clouds') p.style.top = (6 + i * 28 + r() * 10) + '%';
+      if (kind === 'fog') p.style.top = (4 + i * 24 + r() * 6) + '%';
+      else if (kind === 'clouds') p.style.top = (2 + r() * 46) + '%';
       else if (kind === 'wind' || kind === 'stars') p.style.top = (6 + r() * (kind === 'stars' ? 60 : 80)) + '%';
       if (kind !== 'wind' && kind !== 'clouds' && kind !== 'sun') p.style.left = (r() * 104 - 2) + '%';
       if (kind === 'snow' || kind === 'stars') p.style.width = p.style.height = (kind === 'snow' ? 5 + r() * 7 : 2 + r() * 2) + 'px';
-      p.style.webkitAnimationDuration = p.style.animationDuration = s + 's';
-      p.style.webkitAnimationDelay = p.style.animationDelay = -(r() * s) + 's';   // already on their way at the start
+      timing(p, s, -(r() * s));   // already on their way at the start
     }
-    if (kind === 'storm') el('b', 'flash', box);
+    if (kind === 'storm') {
+      el('b', 'flash', box);
+      bolt(box, 11);   // with the flash
+      bolt(box, 17);   // and one on its own
+    }
+    for (k = 0; kind === 'sun' && k < 4; k++) bird(box);
+    for (k = 0; kind === 'wind' && k < 14; k++) leaf(box);
+  }
+
+  function timing(node, seconds, delay) {
+    node.style.webkitAnimationDuration = node.style.animationDuration = seconds + 's';
+    node.style.webkitAnimationDelay = node.style.animationDelay = delay + 's';
+  }
+
+  var BOLT_PATH = '34,0 22,92 38,96 14,190 30,194 6,300';
+
+  /** A storm's lightning: a jagged bolt that cracks for a moment every `seconds` (the 11 s one with the flash). */
+  function bolt(box, seconds) {
+    var b = el('b', 'bolt', box);
+    b.innerHTML = '<svg viewBox="0 0 60 300" width="84" height="420">' +
+      '<polyline points="' + BOLT_PATH + '" fill="none" stroke="rgba(190, 200, 255, 0.35)" stroke-width="12" stroke-linejoin="round"/>' +
+      '<polyline points="' + BOLT_PATH + '" fill="none" stroke="#FFFBEA" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+    b.style.left = (12 + Math.random() * 70) + '%';
+    timing(b, seconds, seconds === 11 ? 0 : -Math.random() * seconds);
+  }
+
+  /** A clear day's bird: two wings flapping, gliding across the sky with a little rise and fall. */
+  function bird(box) {
+    var b = el('b', 'bird', box), s = 22 + Math.random() * 14;
+    el('span', 'wing', b);
+    el('span', 'wing right', b);
+    b.style.top = (6 + Math.random() * 26) + '%';
+    timing(b, s, -Math.random() * s);
+  }
+
+  var LEAF_COLORS = ['#E8A33D', '#D9692B', '#C2452D', '#C9962E', '#9C6B36'];
+
+  /** A windy day's leaf: an autumn color, tumbling across the screen. */
+  function leaf(box) {
+    var l = el('b', 'leaf', box), s = 7 + Math.random() * 5, size = 24 + Math.random() * 16;
+    l.style.top = (8 + Math.random() * 78) + '%';
+    l.style.width = size + 'px';
+    l.style.height = Math.round(size * 0.62) + 'px';
+    l.style.background = LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)];
+    timing(l, s, -Math.random() * s);
   }
 
   /**

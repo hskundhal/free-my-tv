@@ -91,10 +91,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @keyframes fx-snow { 0% { transform: translate(0, -20px); } 25% { transform: translate(30px, 270px); } 50% { transform: translate(-10px, 550px); } 75% { transform: translate(30px, 830px); } 100% { transform: translate(0, 1110px); } }
 @-webkit-keyframes fx-wind { 0% { -webkit-transform: translateX(-300px); opacity: 0; } 8% { opacity: 1; } 50% { -webkit-transform: translateX(2200px); opacity: 0; } 100% { -webkit-transform: translateX(2200px); opacity: 0; } }
 @keyframes fx-wind { 0% { transform: translateX(-300px); opacity: 0; } 8% { opacity: 1; } 50% { transform: translateX(2200px); opacity: 0; } 100% { transform: translateX(2200px); opacity: 0; } }
-@-webkit-keyframes fx-drift { from { -webkit-transform: translateX(-140px); } to { -webkit-transform: translateX(140px); } }
-@keyframes fx-drift { from { transform: translateX(-140px); } to { transform: translateX(140px); } }
-@-webkit-keyframes fx-cloud { from { -webkit-transform: translateX(-800px); } to { -webkit-transform: translateX(2100px); } }
-@keyframes fx-cloud { from { transform: translateX(-800px); } to { transform: translateX(2100px); } }
+@-webkit-keyframes fx-drift { from { -webkit-transform: translateX(-240px); } to { -webkit-transform: translateX(240px); } }
+@keyframes fx-drift { from { transform: translateX(-240px); } to { transform: translateX(240px); } }
+@-webkit-keyframes fx-cloud { from { -webkit-transform: translateX(-640px); } to { -webkit-transform: translateX(2000px); } }
+@keyframes fx-cloud { from { transform: translateX(-640px); } to { transform: translateX(2000px); } }
+@-webkit-keyframes fx-bolt { 0%, 89%, 91.5%, 94%, 100% { opacity: 0; } 90%, 93% { opacity: 1; } }
+@keyframes fx-bolt { 0%, 89%, 91.5%, 94%, 100% { opacity: 0; } 90%, 93% { opacity: 1; } }
+@-webkit-keyframes fx-fly { 0% { -webkit-transform: translate(-80px, 0); } 25% { -webkit-transform: translate(520px, -34px); } 50% { -webkit-transform: translate(1000px, 12px); } 75% { -webkit-transform: translate(1480px, -24px); } 100% { -webkit-transform: translate(2000px, 0); } }
+@keyframes fx-fly { 0% { transform: translate(-80px, 0); } 25% { transform: translate(520px, -34px); } 50% { transform: translate(1000px, 12px); } 75% { transform: translate(1480px, -24px); } 100% { transform: translate(2000px, 0); } }
+@-webkit-keyframes fx-flap { from { -webkit-transform: rotate(28deg); } to { -webkit-transform: rotate(-14deg); } }
+@keyframes fx-flap { from { transform: rotate(28deg); } to { transform: rotate(-14deg); } }
+@-webkit-keyframes fx-flap-right { from { -webkit-transform: rotate(-28deg); } to { -webkit-transform: rotate(14deg); } }
+@keyframes fx-flap-right { from { transform: rotate(-28deg); } to { transform: rotate(14deg); } }
+@-webkit-keyframes fx-leaf { 0% { -webkit-transform: translate(-60px, 0) rotate(0deg); } 25% { -webkit-transform: translate(500px, -70px) rotate(230deg); } 50% { -webkit-transform: translate(1000px, 30px) rotate(480deg); } 75% { -webkit-transform: translate(1500px, -50px) rotate(720deg); } 100% { -webkit-transform: translate(2000px, 20px) rotate(980deg); } }
+@keyframes fx-leaf { 0% { transform: translate(-60px, 0) rotate(0deg); } 25% { transform: translate(500px, -70px) rotate(230deg); } 50% { transform: translate(1000px, 30px) rotate(480deg); } 75% { transform: translate(1500px, -50px) rotate(720deg); } 100% { transform: translate(2000px, 20px) rotate(980deg); } }
 @-webkit-keyframes fx-twinkle { from { opacity: 0.15; } to { opacity: 0.8; } }
 @keyframes fx-twinkle { from { opacity: 0.15; } to { opacity: 0.8; } }
 @-webkit-keyframes fx-flash { 0%, 89%, 91.5%, 94%, 100% { opacity: 0; } 90%, 93% { opacity: 0.3; } }
@@ -102,9 +112,23 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #fx.rain i, #fx.drizzle i, #fx.storm i { width: 2px; height: 46px; border-radius: 1px; background: rgba(170, 210, 255, 0.32); -webkit-animation-name: fx-rain; animation-name: fx-rain; }
 #fx.drizzle i { height: 26px; background: rgba(170, 210, 255, 0.24); }
 #fx.snow i { border-radius: 50%; background: rgba(255, 255, 255, 0.55); -webkit-animation-name: fx-snow; animation-name: fx-snow; }
-#fx.wind i { width: 260px; height: 2px; border-radius: 1px; background: -webkit-linear-gradient(left, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)); background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)); -webkit-animation-name: fx-wind; animation-name: fx-wind; }
-#fx.fog i { left: -20%; width: 140%; height: 260px; background: -webkit-radial-gradient(center, ellipse cover, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 70%); background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 70%); -webkit-animation-name: fx-drift; animation-name: fx-drift; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out; }
-#fx.clouds i { width: 720px; height: 260px; background: -webkit-radial-gradient(center, ellipse cover, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 68%); background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 68%); -webkit-animation-name: fx-cloud; animation-name: fx-cloud; }
+#fx.wind i { width: 320px; height: 3px; border-radius: 2px; background: -webkit-linear-gradient(left, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)); background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)); -webkit-animation-name: fx-wind; animation-name: fx-wind; }
+#fx.fog i { left: -20%; width: 140%; height: 280px; background: -webkit-radial-gradient(center, ellipse cover, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%); background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%); -webkit-animation-name: fx-drift; animation-name: fx-drift; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out; }
+/* A cloud: three soft puffs side by side, drifting across. */
+#fx.clouds i {
+  width: 560px;
+  height: 240px;
+  background: -webkit-radial-gradient(30% 62%, ellipse cover, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 40%), -webkit-radial-gradient(55% 42%, ellipse cover, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 46%), -webkit-radial-gradient(76% 62%, ellipse cover, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 38%);
+  background: radial-gradient(ellipse at 30% 62%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 40%), radial-gradient(ellipse at 55% 42%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 46%), radial-gradient(ellipse at 76% 62%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 38%);
+  -webkit-animation-name: fx-cloud;
+  animation-name: fx-cloud;
+}
+/* A storm's bolts crack with the flash; a clear day's birds flap across; a windy day's leaves tumble by. */
+#fx b.bolt { width: 84px; height: 420px; opacity: 0; -webkit-animation-name: fx-bolt; animation-name: fx-bolt; }
+#fx b.bird { width: 36px; height: 14px; -webkit-animation-name: fx-fly; animation-name: fx-fly; }
+#fx .bird .wing { position: absolute; top: 6px; left: 0; width: 18px; height: 3px; border-radius: 2px; background: rgba(25, 45, 80, 0.6); -webkit-transform-origin: 100% 50%; transform-origin: 100% 50%; -webkit-animation: fx-flap 0.45s ease-in-out infinite alternate; animation: fx-flap 0.45s ease-in-out infinite alternate; }
+#fx .bird .wing.right { left: 18px; -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-animation-name: fx-flap-right; animation-name: fx-flap-right; }
+#fx b.leaf { border-radius: 0 80% 0 80%; opacity: 0.85; -webkit-animation-name: fx-leaf; animation-name: fx-leaf; }
 #fx.stars i { border-radius: 50%; background: #FFF; -webkit-animation-name: fx-twinkle; animation-name: fx-twinkle; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out; }
 @-webkit-keyframes fx-sun { from { opacity: 0.6; -webkit-transform: scale(0.96); } to { opacity: 1; -webkit-transform: scale(1.04); } }
 @keyframes fx-sun { from { opacity: 0.6; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }
