@@ -315,8 +315,8 @@
 
   // MARK: - Focus
 
-  var Z = {TOP: 'top', CARDS: 'cards', SHELF: 'shelf', DRAWER: 'drawer', APPS: 'apps', SETTINGS: 'settings', EDIT: 'edit', LANG: 'lang', CITY: 'city', KEY: 'key', ABOUT: 'about'};
-  var st = {zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0};
+  var Z = {TOP: 'top', CARDS: 'cards', SHELF: 'shelf', DRAWER: 'drawer', APPS: 'apps', SETTINGS: 'settings', EDIT: 'edit', LANG: 'lang', CITY: 'city', KEY: 'key', ABOUT: 'about', CAMS: 'cams', CAM: 'cam'};
+  var st = {zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0, cam: 0};
   var cards = [];
 
   function sheetOpen() { return st.zone === Z.APPS || st.zone === Z.SETTINGS || st.zone === Z.EDIT || st.zone === Z.LANG || st.zone === Z.CITY || st.zone === Z.KEY || st.zone === Z.ABOUT; }
@@ -336,6 +336,8 @@
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.CARDS && st.card === i);
     list = $('tiles').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.SHELF && st.shelf === i);
+    list = $('cams').children;
+    for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.CAMS && st.cam === i);
     revealShelf();
     list = document.querySelectorAll('#drawer .key');
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.DRAWER && st.drawer === i);
@@ -417,6 +419,7 @@
     var list = Data.picks(TAB_KIND[st.tab]);
     var holder = $('cards');
     setClass(body, 'no-picks', !list.length);
+    if (list.length && st.zone === Z.CAMS) st.zone = Z.SHELF;   // the picks take the cameras' place
     setClass(body, 'no-key', !Data.hasKey());   // as on Android: no title or tabs that could never show anything
     if (!Data.hasKey() && st.zone === Z.TOP && st.top < 3) st.top = 3;
     var same = list.length === cards.length;
@@ -1289,6 +1292,12 @@
       case Z.ABOUT:
         closeAbout();
         return;
+      case Z.CAMS:
+        openCam();
+        return;
+      case Z.CAM:
+        closeCam();
+        return;
     }
   }
 
@@ -1313,6 +1322,7 @@
         else if (dy > 0) { openDrawer(); return; }
         else if (dy < 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = nearest(cardNodes, centerX(tiles[st.shelf])); }
+          else if (camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(tiles[st.shelf])); }
           else { st.zone = Z.TOP; st.top = Data.hasKey() ? st.tab : 3; }
         }
         break;
@@ -1327,8 +1337,24 @@
           if (st.top < 3) selectTab(st.top);   // as on Apple TV: focusing a tab selects it
         } else if (dy > 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = Math.min(cards.length - 1, st.top < 3 ? 0 : cards.length - 1); }
+          else if (camsShown()) { st.zone = Z.CAMS; st.cam = camAt(0, centerX($('buttons').children[st.top - 3])); }
           else st.zone = Z.SHELF;
         }
+        break;
+      case Z.CAMS:
+        var camTiles = $('cams').children, camRow = Math.floor(st.cam / 2), camLast = Math.ceil(camTiles.length / 2) - 1;
+        if (dx) {
+          if (st.cam + dx >= 0 && st.cam + dx < camTiles.length && Math.floor((st.cam + dx) / 2) === camRow) st.cam += dx;
+        } else if (dy < 0) {
+          if (camRow > 0) st.cam -= 2;
+          else { st.zone = Z.TOP; st.top = 3 + nearest($('buttons').children, centerX(camTiles[st.cam])); }
+        } else if (dy > 0) {
+          if (camRow < camLast) st.cam = Math.min(camTiles.length - 1, st.cam + 2);
+          else if (shelf.length) { st.zone = Z.SHELF; st.shelf = nearest(tiles, centerX(camTiles[st.cam])); }
+        }
+        break;
+      case Z.CAM:
+        if (dx) { st.cam = (st.cam + dx + CAMS.length) % CAMS.length; showCam(); }
         break;
       case Z.DRAWER:
         if (dx) st.drawer = Math.max(0, Math.min(drawerItems.length - 1, st.drawer + dx));
@@ -1363,6 +1389,7 @@
   }
 
   function back() {
+    if (st.zone === Z.CAM) { closeCam(); return; }
     if (st.zone === Z.EDIT) {
       setClass($('shelfedit'), 'open', false);
       openSettings();
@@ -1399,6 +1426,7 @@
       else if (zone === Z.LANG) st.lang = index;
       else if (zone === Z.CITY) st.city = index;
       else if (zone === Z.KEY) st.key = index;
+      else if (zone === Z.CAMS) st.cam = index;
       updateFocus();
     };
     node.onclick = function () { node.onmouseover(); activate(); };
@@ -1413,6 +1441,102 @@
     setClass(t, 'on', true);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { setClass(t, 'on', false); }, 6000);
+  }
+
+  // MARK: - Cameras: CamHi (Hipcam) snapshots beside the clock, and one full screen
+
+  /**
+   * cameras in config.properties: a 2×2 grid of their snapshots right of the clock (where the clock is: without picks),
+   * each asked for again 2 s after the last one came; OK shows one full screen, a new snapshot as soon as the last is in.
+   * Snapshots, not video: the TV's player doesn't open these cameras' RTSP streams.
+   */
+  var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 2000, CAM_WAIT = 8000, camSeq = 0;
+
+  function camURL(cam) {
+    return 'http://' + cam.host + '/tmpfs/auto.jpg?usr=' + encodeURIComponent(CONFIG.cameraUser || '') +
+      '&pwd=' + encodeURIComponent(CONFIG.cameraPassword || '') + '&t=' + Date.now();
+  }
+
+  /** Puts cam's next snapshot in img once all of it has come, so the picture never goes blank; then done(ok). */
+  function snapshot(cam, img, done) {
+    var shot = new Image(), over = false, timer = setTimeout(function () { finish(false); }, CAM_WAIT);
+    function finish(ok) {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      shot.onload = shot.onerror = null;
+      if (ok) img.src = shot.src;
+      setClass(img.parentNode, 'off', !ok);
+      done(ok);
+    }
+    shot.onload = function () { finish(true); };
+    shot.onerror = function () { finish(false); };
+    shot.src = camURL(cam);
+  }
+
+  function camsShown() { return CAMS.length > 0 && !cards.length; }
+
+  /** The grid is in sight: not under the drawer, a sheet, the screensaver or a camera full screen, nor in the background. */
+  function camsLive() {
+    return camsShown() && !saverOn && !sheetOpen() && st.zone !== Z.DRAWER && st.zone !== Z.CAM && !document.hidden;
+  }
+
+  /** Once, at the start: each tile then keeps itself up to date. */
+  function renderCams() {
+    var holder = $('cams');
+    for (var i = 0; i < CAMS.length; i++) {
+      var tile = el('div', 'cam', holder);
+      tile.style.left = (i % 2) * 430 + 'px';
+      tile.style.top = Math.floor(i / 2) * 251 + 'px';
+      el('img', '', tile);
+      el('div', 'name', tile, CAMS[i].name);
+      hover(tile, Z.CAMS, i);
+      // Half a second apart: all four at once while the app starts, some took longer than CAM_WAIT.
+      setTimeout(camLoop.bind(null, i), i * 500);
+    }
+  }
+
+  /** One tile: its camera's next snapshot 2 s after the last one came (or didn't), while the grid is in sight. */
+  function camLoop(i) {
+    var started = Date.now();
+    function again() { setTimeout(function () { camLoop(i); }, Math.max(0, CAM_EVERY - (Date.now() - started))); }
+    if (camsLive()) snapshot(CAMS[i], $('cams').children[i].firstChild, again);
+    else again();
+  }
+
+  /** The grid's tile in this row nearest to x. */
+  function camAt(row, x) {
+    var tiles = $('cams').children, inRow = [];
+    for (var i = row * 2; i < tiles.length && i < row * 2 + 2; i++) inRow.push(tiles[i]);
+    return row * 2 + nearest(inRow, x);
+  }
+
+  function openCam() {
+    st.zone = Z.CAM;
+    setClass($('camview'), 'on', true);
+    showCam();
+    updateFocus();
+  }
+
+  /** The camera st.cam full screen: the tile's picture at once, then the camera's own, one after another (← → others). */
+  function showCam() {
+    var view = $('camview'), img = view.firstChild, cam = CAMS[st.cam], seq = ++camSeq;
+    var last = $('cams').children[st.cam].firstChild.src;
+    if (last) img.src = last;
+    else img.removeAttribute('src');
+    setClass(view, 'off', false);
+    view.lastChild.textContent = cam.name + '   ' + (st.cam + 1) + ' / ' + CAMS.length;
+    (function next() {
+      if (seq !== camSeq) return;
+      snapshot(cam, img, function (ok) { setTimeout(next, ok ? 0 : CAM_EVERY); });
+    })();
+  }
+
+  function closeCam() {
+    camSeq++;
+    setClass($('camview'), 'on', false);
+    st.zone = Z.CAMS;
+    updateFocus();
   }
 
   // MARK: - Night, clock, screensaver
@@ -1611,6 +1735,7 @@
   fit();
   renderTop();
   tickClock();
+  renderCams();
   loadApps(function () {
     renderAll();
     restInDrawer();
@@ -1619,7 +1744,7 @@
   setInterval(function () {
     checkNight();
     Data.refresh();
-    if (!saverOn && !sheetOpen() && Date.now() - idleAt > SAVER_AFTER) showSaver();
+    if (!saverOn && !sheetOpen() && st.zone !== Z.CAM && Date.now() - idleAt > SAVER_AFTER) showSaver();
     if (saverOn) tickSaverClock($('saver').querySelector('.clock'));
   }, 30000);
 

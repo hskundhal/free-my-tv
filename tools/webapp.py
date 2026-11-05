@@ -15,7 +15,7 @@ import translate  # noqa: E402  (the catalogues and the keys the web app uses)
 
 GENERIC = {'tmdbKey': '', 'tmdbRegion': '', 'latitude': '', 'longitude': '', 'city': '', 'language': 'auto',
            'currency': '', 'temperature': 'auto', 'theme': 'auto', 'showCrypto': True, 'hideAnimation': False, 'hideApps': [],
-           'shelfApps': [], 'drawerFirst': False}
+           'shelfApps': [], 'drawerFirst': False, 'cameras': [], 'cameraUser': '', 'cameraPassword': ''}
 
 
 def config_from_args(args):
@@ -66,7 +66,20 @@ def read_config(path):
         'hideApps': [s.strip() for s in values.get('hide_apps', '').split(',') if s.strip()],
         'shelfApps': [s.strip() for s in values.get('shelf_apps', '').split(',') if s.strip()],
         'drawerFirst': values.get('drawer_first', 'false').lower() == 'true',
+        'cameras': cameras(values.get('cameras', '')),
+        'cameraUser': values.get('camera_user', ''),
+        'cameraPassword': values.get('camera_password', ''),
     }
+
+
+def cameras(value):
+    """cameras=192.168.1.60, 192.168.1.61 Garage: each camera's address, then its name (the address when there is none)."""
+    out = []
+    for item in (s.strip() for s in value.split(',')):
+        if item:
+            host, _, name = item.partition(' ')
+            out.append({'host': host, 'name': name.strip() or host})
+    return out
 
 
 def coins():

@@ -316,8 +316,34 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clock .wx .now { height: 100px; line-height: 100px; }
 #clock .wx .sym { width: 64px; height: 64px; vertical-align: 14px; margin-right: 20px; }
 #clock .wx .temp { font-size: 100px; font-weight: 300; line-height: 100px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-#clock .wx .cond { margin-top: 12px; font-size: 32px; font-weight: 500; line-height: 1.2; color: #6E6E73; }
+/* At most up to the cameras' grid: a long condition ends in "…". */
+#clock .wx .cond { max-width: 420px; overflow: hidden; text-overflow: ellipsis; margin-top: 12px; font-size: 32px; font-weight: 500; line-height: 1.2; color: #6E6E73; }
 .night #clock .wx .cond { color: rgba(245, 245, 247, 0.62); }
+
+/* MARK: - Cameras: a 2×2 grid of their snapshots right of the clock (as the clock, only without picks), one full screen */
+
+#cams { position: absolute; left: 1000px; top: 300px; width: 840px; height: 482px; display: none; }
+.no-picks #cams { display: block; }
+.cam {
+  position: absolute;
+  width: 410px;
+  height: 231px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1C1C1E;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  -webkit-transition: -webkit-transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.cam img { display: block; width: 100%; height: 100%; }
+.cam .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 18px 12px; font-size: 24px; font-weight: 600; color: #FFF; white-space: nowrap; background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6)); background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6)); }
+.cam.off img, #camview.off img { opacity: 0.35; }
+.cam.focus { -webkit-transform: scale(1.05); transform: scale(1.05); box-shadow: 0 0 0 5px #FFF, 0 24px 46px rgba(0, 0, 0, 0.34); z-index: 2; }
+#camview { z-index: 3; background: #000; display: none; }
+#camview.on { display: block; }
+#camview img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+/* Bottom left: the cameras print their own name and the time along the top. */
+#camview .name { position: absolute; left: 60px; bottom: 48px; font-size: 32px; font-weight: 600; color: #FFF; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); white-space: pre; }
 .no-picks #clock { display: block; }
 .no-key #title, .no-key #tabs { visibility: hidden; }
 .night #clock { color: #F5F5F7; }
