@@ -428,13 +428,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clock .wx .rainy .fall, #clock .wx .thunderstorm .fall { background: #5AB4FF; }
 #clock .wx .snowflake .fall { background: #FFF; }
 /* The next 6 hours at the end of the row: small icons in the weather's colors, still, the hour faint under each. */
-#clock .wx .hrs { display: inline-block; vertical-align: top; margin-left: 24px; padding-top: 18px; font-size: 13px; line-height: 16px; }
+#clock .wx .hrs { display: inline-block; vertical-align: top; margin-left: 24px; padding-top: 10px; font-size: 13px; line-height: 16px; }
 #clock .wx .hr { display: inline-block; width: 27px; text-align: center; vertical-align: top; }
 #clock .wx .hr .sym { display: block; width: 22px; height: 22px; margin: 0 auto 5px; -webkit-animation: none; animation: none; }
 #clock .wx .hr i { display: block; font-style: normal; font-weight: 500; color: #6E6E73; }
 .night #clock .wx .hr i { color: rgba(245, 245, 247, 0.55); }
 /* Today's high and low under the hours. */
-#clock .wx .hrs .range { margin-top: 4px; padding-left: 4px; font-size: 14px; font-weight: 500; color: #6E6E73; }
+/* As the calendar's events: 28px, the titles' gray. */
+#clock .wx .hrs .range { margin-top: 6px; padding-left: 4px; font-size: 28px; font-weight: 500; line-height: 34px; color: #6E6E73; }
 .night #clock .wx .hrs .range { color: rgba(245, 245, 247, 0.72); }
 #clock .wx .temp { font-size: 100px; font-weight: 400; line-height: 100px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
 /* At most up to the cameras' grid: a long condition ends in "…". */

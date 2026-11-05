@@ -522,7 +522,7 @@
       sym(hourName, cell);
       el('i', '', cell, (/\d+/.exec(Data.hour(x.at)) || [''])[0]);   // "5 PM" → "5"
     }
-    el('div', 'range', hours, trf('H:{max}', {max: Data.degrees(w.max)}) + ' · ' + trf('L:{min}', {min: Data.degrees(w.min)}));
+    el('span', '', el('div', 'range', hours), trf('H:{max}', {max: Data.degrees(w.max)}) + ' ' + trf('L:{min}', {min: Data.degrees(w.min)}));
     el('div', 'cond', wx, Data.condition(w.code, w.isDay) + (Data.city ? ' · ' + Data.city : ''));
     fitHours();
   }
@@ -535,9 +535,9 @@
     var limit = (CAMS.length ? $('cams').getBoundingClientRect().left : window.innerWidth) - 12;
     for (var i = 0; i < cells.length; i++) cells[i].style.display = '';
     range.style.display = '';
-    // The box is as wide as its widest line, the hours or the range under them.
-    for (var n = cells.length; n > 0 && box.getBoundingClientRect().right > limit; n--) cells[n - 1].style.display = 'none';
-    if (box.getBoundingClientRect().right > limit) range.style.display = 'none';
+    // The range's own text (fewer hours wouldn't make it fit), then the hours from the last.
+    if (range.firstChild.getBoundingClientRect().right > limit) range.style.display = 'none';
+    for (var n = cells.length; n > 0 && cells[n - 1].getBoundingClientRect().right > limit; n--) cells[n - 1].style.display = 'none';
   }
 
   // MARK: - Lights: Kasa switches as toggles under the calendar (kasa_user, lights; kasa.js)
