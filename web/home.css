@@ -82,6 +82,31 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: radial-gradient(circle at 22% 38%, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 55%);
 }
 .mood-bg #sky .glow { display: block; }
+/* The weather moving behind the home screen (home.js renderFx): only transform and opacity animate. */
+#fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
+#fx i, #fx b { position: absolute; top: 0; left: 0; display: block; -webkit-animation-iteration-count: infinite; animation-iteration-count: infinite; -webkit-animation-timing-function: linear; animation-timing-function: linear; }
+@-webkit-keyframes fx-rain { from { -webkit-transform: translate(0, -60px) rotate(12deg); } to { -webkit-transform: translate(-240px, 1160px) rotate(12deg); } }
+@keyframes fx-rain { from { transform: translate(0, -60px) rotate(12deg); } to { transform: translate(-240px, 1160px) rotate(12deg); } }
+@-webkit-keyframes fx-snow { 0% { -webkit-transform: translate(0, -20px); } 25% { -webkit-transform: translate(30px, 270px); } 50% { -webkit-transform: translate(-10px, 550px); } 75% { -webkit-transform: translate(30px, 830px); } 100% { -webkit-transform: translate(0, 1110px); } }
+@keyframes fx-snow { 0% { transform: translate(0, -20px); } 25% { transform: translate(30px, 270px); } 50% { transform: translate(-10px, 550px); } 75% { transform: translate(30px, 830px); } 100% { transform: translate(0, 1110px); } }
+@-webkit-keyframes fx-wind { 0% { -webkit-transform: translateX(-300px); opacity: 0; } 8% { opacity: 1; } 50% { -webkit-transform: translateX(2200px); opacity: 0; } 100% { -webkit-transform: translateX(2200px); opacity: 0; } }
+@keyframes fx-wind { 0% { transform: translateX(-300px); opacity: 0; } 8% { opacity: 1; } 50% { transform: translateX(2200px); opacity: 0; } 100% { transform: translateX(2200px); opacity: 0; } }
+@-webkit-keyframes fx-drift { from { -webkit-transform: translateX(-140px); } to { -webkit-transform: translateX(140px); } }
+@keyframes fx-drift { from { transform: translateX(-140px); } to { transform: translateX(140px); } }
+@-webkit-keyframes fx-cloud { from { -webkit-transform: translateX(-800px); } to { -webkit-transform: translateX(2100px); } }
+@keyframes fx-cloud { from { transform: translateX(-800px); } to { transform: translateX(2100px); } }
+@-webkit-keyframes fx-twinkle { from { opacity: 0.15; } to { opacity: 0.8; } }
+@keyframes fx-twinkle { from { opacity: 0.15; } to { opacity: 0.8; } }
+@-webkit-keyframes fx-flash { 0%, 89%, 91.5%, 94%, 100% { opacity: 0; } 90%, 93% { opacity: 0.3; } }
+@keyframes fx-flash { 0%, 89%, 91.5%, 94%, 100% { opacity: 0; } 90%, 93% { opacity: 0.3; } }
+#fx.rain i, #fx.drizzle i, #fx.storm i { width: 2px; height: 46px; border-radius: 1px; background: rgba(170, 210, 255, 0.32); -webkit-animation-name: fx-rain; animation-name: fx-rain; }
+#fx.drizzle i { height: 26px; background: rgba(170, 210, 255, 0.24); }
+#fx.snow i { border-radius: 50%; background: rgba(255, 255, 255, 0.55); -webkit-animation-name: fx-snow; animation-name: fx-snow; }
+#fx.wind i { width: 260px; height: 2px; border-radius: 1px; background: -webkit-linear-gradient(left, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)); background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0)); -webkit-animation-name: fx-wind; animation-name: fx-wind; }
+#fx.fog i { left: -20%; width: 140%; height: 260px; background: -webkit-radial-gradient(center, ellipse cover, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 70%); background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 70%); -webkit-animation-name: fx-drift; animation-name: fx-drift; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out; }
+#fx.clouds i { width: 720px; height: 260px; background: -webkit-radial-gradient(center, ellipse cover, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 68%); background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 68%); -webkit-animation-name: fx-cloud; animation-name: fx-cloud; }
+#fx.stars i { border-radius: 50%; background: #FFF; -webkit-animation-name: fx-twinkle; animation-name: fx-twinkle; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out; }
+#fx b.flash { width: 100%; height: 100%; background: rgba(220, 225, 255, 0.5); opacity: 0; -webkit-animation: fx-flash 11s linear infinite; animation: fx-flash 11s linear infinite; }
 .mood-bg #sky .veil { opacity: 0; }
 .drawer-open #sky .lift { opacity: 0.32; }
 .night.drawer-open #sky .lift { opacity: 0.42; }
@@ -360,6 +385,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clock .wx .fall:nth-child(3) { left: 31px; -webkit-animation-delay: 0.4s; animation-delay: 0.4s; }
 #clock .wx .fall:nth-child(4) { left: 42px; -webkit-animation-delay: 0.8s; animation-delay: 0.8s; }
 #clock .wx .snowflake .fall { width: 6px; height: 6px; border-radius: 3px; -webkit-animation-duration: 2.6s; animation-duration: 2.6s; }
+/* The icon in the weather's colors: a symbol is a mask, so a gradient colors its parts (a sun's gold into a cloud's
+   gray, a cloud over blue rain or a yellow bolt). */
+#clock .wx .sunny .sym { background: -webkit-linear-gradient(top, #FFE27A, #FFB300); background: linear-gradient(#FFE27A, #FFB300); }
+#clock .wx .clear_night .sym { background: -webkit-linear-gradient(top, #FFF4D2, #E6D7A3); background: linear-gradient(#FFF4D2, #E6D7A3); }
+#clock .wx .partly_cloudy_day .sym { background: -webkit-linear-gradient(top left, #FFC93C 32%, #EEF3F7 52%); background: linear-gradient(to bottom right, #FFC93C 32%, #EEF3F7 52%); }
+#clock .wx .partly_cloudy_night .sym { background: -webkit-linear-gradient(top left, #FFF1C4 32%, #D3DCE4 52%); background: linear-gradient(to bottom right, #FFF1C4 32%, #D3DCE4 52%); }
+#clock .wx .cloud .sym { background: -webkit-linear-gradient(top, #F5F8FA, #C3CDD6); background: linear-gradient(#F5F8FA, #C3CDD6); }
+#clock .wx .foggy .sym { background: -webkit-linear-gradient(top, #E3E8EC, #A9B4BE); background: linear-gradient(#E3E8EC, #A9B4BE); }
+#clock .wx .rainy .sym { background: -webkit-linear-gradient(top, #EEF3F7 58%, #5AB4FF 60%); background: linear-gradient(#EEF3F7 58%, #5AB4FF 60%); }
+#clock .wx .snowflake .sym { background: -webkit-linear-gradient(top, #FFFFFF, #A8D8FF); background: linear-gradient(#FFFFFF, #A8D8FF); }
+#clock .wx .thunderstorm .sym { background: -webkit-linear-gradient(top, #D9D2F0 56%, #FFD43B 58%); background: linear-gradient(#D9D2F0 56%, #FFD43B 58%); }
+#clock .wx .rainy .fall, #clock .wx .thunderstorm .fall { background: #5AB4FF; }
+#clock .wx .snowflake .fall { background: #FFF; }
 #clock .wx .temp { font-size: 100px; font-weight: 400; line-height: 100px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
 /* At most up to the cameras' grid: a long condition ends in "…". */
 #clock .wx .cond { max-width: 420px; overflow: hidden; text-overflow: ellipsis; margin-top: 12px; font-size: 32px; font-weight: 400; line-height: 1.2; color: #6E6E73; }

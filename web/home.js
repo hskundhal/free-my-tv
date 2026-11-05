@@ -1635,7 +1635,9 @@
   function renderMood() {
     var w = CONFIG.background === 'weather' && Data.weather;
     if (!w) return;
-    var colors = Data.isNight(Date.now()) ? NIGHT_MOOD : MOODS[2][1];   // a code not listed: overcast's
+    var night = Data.isNight(Date.now());
+    renderFx(weatherFx(w, night));
+    var colors = night ? NIGHT_MOOD : MOODS[2][1];   // a code not listed: overcast's
     for (var i = 0; colors !== NIGHT_MOOD && i < MOODS.length; i++) if (MOODS[i][0].test(String(w.code))) colors = MOODS[i][1];
     if (colors.join() === moodNow) return;
     moodNow = colors.join();
@@ -1646,6 +1648,43 @@
     moodFront = 1 - moodFront;
     setClass(body, 'mood-bg', true);
     checkNight();
+  }
+
+  /** What moves behind the home screen: rain, drizzle, snow, a storm, wind (30 km/h or more), fog, clouds, a night's stars. */
+  function weatherFx(w, night) {
+    var c = String(w.code);
+    if (/^9\d$/.test(c)) return 'storm';
+    if (/^5\d$/.test(c)) return 'drizzle';
+    if (/^(6\d|8[0-2])$/.test(c)) return 'rain';
+    if (/^(7\d|8[56])$/.test(c)) return 'snow';
+    if (w.wind >= 30) return 'wind';
+    if (/^(45|48)$/.test(c)) return 'fog';
+    if (/^[23]$/.test(c)) return 'clouds';
+    return night ? 'stars' : '';
+  }
+
+  // How many of each, and how long one takes to go by (seconds, from - to): few, small and slow, behind everything.
+  var FX = {rain: [26, 0.7, 1.1], drizzle: [14, 1.1, 1.6], storm: [30, 0.6, 0.9], snow: [28, 9, 16], wind: [8, 5, 9],
+    fog: [3, 40, 60], clouds: [3, 120, 200], stars: [26, 2, 5]};
+  var fxNow = null;
+
+  /** Builds the particles once per kind; CSS moves them (only transform and opacity animate on older TVs). */
+  function renderFx(kind) {
+    if (kind === fxNow) return;
+    fxNow = kind;
+    var box = $('fx'), spec = FX[kind], r = Math.random;
+    box.innerHTML = '';
+    box.className = kind;
+    for (var i = 0; spec && i < spec[0]; i++) {
+      var p = el('i', '', box), s = spec[1] + r() * (spec[2] - spec[1]);
+      if (kind === 'fog' || kind === 'clouds') p.style.top = (6 + i * 28 + r() * 10) + '%';
+      else if (kind === 'wind' || kind === 'stars') p.style.top = (6 + r() * (kind === 'stars' ? 60 : 80)) + '%';
+      if (kind !== 'wind' && kind !== 'clouds') p.style.left = (r() * 104 - 2) + '%';
+      if (kind === 'snow' || kind === 'stars') p.style.width = p.style.height = (kind === 'snow' ? 5 + r() * 7 : 2 + r() * 2) + 'px';
+      p.style.webkitAnimationDuration = p.style.animationDuration = s + 's';
+      p.style.webkitAnimationDelay = p.style.animationDelay = -(r() * s) + 's';   // already on their way at the start
+    }
+    if (kind === 'storm') el('b', 'flash', box);
   }
 
   /**
