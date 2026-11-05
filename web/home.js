@@ -335,6 +335,7 @@
     list = $('buttons').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.TOP && st.top === 3 + i);
     setClass($('quotes'), 'hide', st.zone === Z.TOP && st.top >= 3);
+    setClass($('photoname'), 'hide', st.zone === Z.TOP && st.top >= 3);   // under the quotes: gone with them
     layoutCards();
     list = $('cards').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.CARDS && st.card === i);
@@ -560,7 +561,7 @@
     platter.style.width = (width + 2 * pad) + 'px';
     platter.style.top = (814 + 126 - th) + 'px';
     platter.style.height = (th + 2 * pad) + 'px';
-    $('quotes').style.right = (1920 - left - width) + 'px';
+    $('quotes').style.right = $('photoname').style.right = (1920 - left - width) + 'px';
     var tiles = $('tiles');
     tiles.innerHTML = '';
     tileStep = tw + gap;
@@ -1579,12 +1580,13 @@
     var photos = CONFIG.photoBackground ? saverPhotos() : [];
     if (!photos.length) return;
     photoAt = (photoAt + 1) % photos.length;
-    var url = Data.image(photos[photoAt].backdrop, 'w300');   // plenty for the 192-wide first step
+    var pick = photos[photoAt], url = Data.image(pick.backdrop, 'w300');   // plenty for the 192-wide first step
     if (url === photoUrl) return;
     var img = new Image();
     img.onload = function () {
       var layers = document.querySelectorAll('#sky .photo'), back = layers[1 - photoFront];
       photoUrl = url;
+      $('photoname').textContent = pick.title;
       // 192 wide, then the 384-wide canvas, then the screen: each step smooths the last, a light, even blur, no blocks.
       var tiny = document.createElement('canvas');
       tiny.width = 192;

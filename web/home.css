@@ -172,6 +172,26 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #quotes svg { width: 15px; height: 15px; vertical-align: -1px; margin-right: 6px; fill: rgba(142, 142, 147, 0.7); }
 #quotes.hide { opacity: 0; }
 .night #quotes { color: rgba(245, 245, 247, 0.62); }
+/* photo_background: the photo's title under the quotes, smaller and fainter. */
+#photoname {
+  position: absolute;
+  right: 80px;
+  top: 212px;
+  max-width: 640px;
+  display: none;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  color: rgba(245, 245, 247, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  -webkit-transition: opacity 0.17s;
+  transition: opacity 0.17s;
+}
+.photo-bg #photoname { display: block; }
+#photoname.hide { opacity: 0; }
 .night #quotes svg { fill: rgba(245, 245, 247, 0.55); }
 
 /* Live TV, HDMI Inputs and Settings: glass circles; the focused one turns white, with its name below. */
