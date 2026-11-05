@@ -1548,26 +1548,34 @@
 
   /**
    * cameras in config.properties: a 2×2 grid of their snapshots right of the clock (where the clock is: without picks),
-   * each asked for again 2 s after the last one came; OK shows one full screen, a new snapshot as soon as the last is in.
+   * each asked for again 5 s after the last one came; OK shows one full screen, a new snapshot as soon as the last is in.
    * Snapshots, not video: the TV's player doesn't open these cameras' RTSP streams.
    */
-  var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 2000, CAM_WAIT = 8000, camSeq = 0;
+  var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 5000, CAM_WAIT = 8000, camSeq = 0;
 
   function camURL(cam) {
     return 'http://' + cam.host + '/tmpfs/auto.jpg?usr=' + encodeURIComponent(CONFIG.cameraUser || '') +
       '&pwd=' + encodeURIComponent(CONFIG.cameraPassword || '') + '&t=' + Date.now();
   }
 
-  /** Puts cam's next snapshot in img once all of it has come, so the picture never goes blank; then done(ok). */
-  function snapshot(cam, img, done) {
+  /**
+   * Puts cam's next snapshot on `to` once all of it has come, so the picture never goes blank; then done(ok). A tile is
+   * a canvas its own size: the 1920 x 1080 snapshot is drawn into it and let go, so a tile keeps 0.4 MB, not 8 MB of
+   * decoded pixels. The full-screen view is an img: there the full size is what's shown.
+   */
+  function snapshot(cam, to, done) {
     var shot = new Image(), over = false, timer = setTimeout(function () { finish(false); }, CAM_WAIT);
     function finish(ok) {
       if (over) return;
       over = true;
       clearTimeout(timer);
       shot.onload = shot.onerror = null;
-      if (ok) img.src = shot.src;
-      setClass(img.parentNode, 'off', !ok);
+      if (ok) {
+        cam.last = shot.src;   // for the full-screen view's first picture, from the cache
+        if (to.getContext) to.getContext('2d').drawImage(shot, 0, 0, to.width, to.height);
+        else to.src = shot.src;
+      }
+      setClass(to.parentNode, 'off', !ok);
       done(ok);
     }
     shot.onload = function () { finish(true); };
@@ -1589,14 +1597,16 @@
       var tile = el('div', 'cam', holder);
       tile.style.left = (i % 2) * 430 + 'px';
       tile.style.top = Math.floor(i / 2) * 251 + 'px';
-      el('img', '', tile);
+      var canvas = el('canvas', '', tile);   // the tile's size: see snapshot()
+      canvas.width = 410;
+      canvas.height = 231;
       hover(tile, Z.CAMS, i);
       // Half a second apart: all four at once while the app starts, some took longer than CAM_WAIT.
       setTimeout(camLoop.bind(null, i), i * 500);
     }
   }
 
-  /** One tile: its camera's next snapshot 2 s after the last one came (or didn't), while the grid is in sight. */
+  /** One tile: its camera's next snapshot 5 s after the last one came (or didn't), while the grid is in sight. */
   function camLoop(i) {
     var started = Date.now();
     function again() { setTimeout(function () { camLoop(i); }, Math.max(0, CAM_EVERY - (Date.now() - started))); }
@@ -1621,8 +1631,7 @@
   /** The camera st.cam full screen: the tile's picture at once, then the camera's own, one after another (← → others). */
   function showCam() {
     var view = $('camview'), img = view.firstChild, cam = CAMS[st.cam], seq = ++camSeq;
-    var last = $('cams').children[st.cam].firstChild.src;
-    if (last) img.src = last;
+    if (cam.last) img.src = cam.last;   // the tile's last snapshot, from the cache, at once
     else img.removeAttribute('src');
     setClass(view, 'off', false);
     view.lastChild.textContent = (st.cam + 1) + ' / ' + CAMS.length;

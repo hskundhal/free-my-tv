@@ -500,8 +500,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   -webkit-transition: -webkit-transform 0.2s, box-shadow 0.2s;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.cam img { display: block; width: 100%; height: 100%; }
-.cam.off img, #camview.off img { opacity: 0.35; }
+.cam canvas { display: block; width: 100%; height: 100%; }
+.cam.off canvas, #camview.off img { opacity: 0.35; }
 .cam.focus { -webkit-transform: scale(1.05); transform: scale(1.05); box-shadow: 0 0 0 5px #FFF, 0 24px 46px rgba(0, 0, 0, 0.34); z-index: 2; }
 #camview { z-index: 3; background: #000; display: none; }
 #camview.on { display: block; }
