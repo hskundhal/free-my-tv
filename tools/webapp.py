@@ -16,7 +16,8 @@ import translate  # noqa: E402  (the catalogues and the keys the web app uses)
 GENERIC = {'tmdbKey': '', 'tmdbRegion': '', 'latitude': '', 'longitude': '', 'city': '', 'language': 'auto',
            'currency': '', 'temperature': 'auto', 'theme': 'auto', 'showCrypto': True, 'hideAnimation': False, 'hideApps': [],
            'shelfApps': [], 'drawerFirst': False, 'cameras': [], 'cameraUser': '', 'cameraPassword': '', 'picks': True,
-           'photoBackground': False, 'screensaver': True, 'drawerInputs': True, 'calendars': [], 'inputNames': {}}
+           'photoBackground': False, 'screensaver': True, 'drawerInputs': True, 'calendars': [], 'inputNames': {},
+           'background': ''}
 
 
 def config_from_args(args):
@@ -76,6 +77,7 @@ def read_config(path):
         'drawerInputs': values.get('drawer_inputs', 'true').lower() != 'false',
         'calendars': [u for u in re.split(r'[\s,]+', values.get('calendar_urls', '')) if u],
         'inputNames': input_names(values.get('input_names', '')),
+        'background': values.get('background', '').lower(),
     }
 
 

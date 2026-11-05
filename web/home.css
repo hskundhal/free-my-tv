@@ -65,6 +65,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #sky .night { opacity: 1; }
 .night #sky .veil { background: rgba(11, 11, 13, 0.78); }
 .night #sky .lift { background: #000; }
+/* background=weather: a dark gradient tinted by the weather now (home.js renderMood), crossfading, with a faint light
+   behind the clock; the night look on it, without the veil. */
+#sky .mood { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; -webkit-transition: opacity 3s; transition: opacity 3s; }
+#sky .mood.on { opacity: 1; }
+#sky .glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  background: -webkit-radial-gradient(22% 38%, circle cover, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 55%);
+  background: radial-gradient(circle at 22% 38%, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 55%);
+}
+.mood-bg #sky .glow { display: block; }
+.mood-bg #sky .veil { opacity: 0; }
 /* photo_background: the picks' photos, crossfading: drawn at half size and stretched, a touch soft (no blur filter,
    which older TVs can't afford full screen), and mostly over the night gradient; with the night look, and a shade
    darker at the left (the clock) and the bottom (the shelf) instead of the veil. */
@@ -355,7 +371,33 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clock .wx { display: inline-block; vertical-align: top; margin: 16px 0 0 72px; font-size: 32px; line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
 #clock .wx:empty { display: none; }
 #clock .wx .now { height: 100px; line-height: 100px; }
-#clock .wx .sym { width: 64px; height: 64px; vertical-align: 14px; margin-right: 20px; }
+#clock .wx .icon { position: relative; display: inline-block; width: 64px; height: 64px; vertical-align: 14px; margin-right: 20px; }
+#clock .wx .icon .sym { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+/* The weather icon, alive: the sun turns, the moon glows, clouds and fog drift, rain and snow fall, lightning flickers.
+   Only transform and opacity animate (older TVs), prefixed too (webOS 3's Chrome 38). */
+@-webkit-keyframes wx-turn { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+@keyframes wx-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@-webkit-keyframes wx-drift { 0%, 100% { -webkit-transform: translateX(-4px); } 50% { -webkit-transform: translateX(4px); } }
+@keyframes wx-drift { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+@-webkit-keyframes wx-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@keyframes wx-glow { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+@-webkit-keyframes wx-flash { 0%, 86%, 90%, 94%, 100% { opacity: 1; } 88%, 92% { opacity: 0.2; } }
+@keyframes wx-flash { 0%, 86%, 90%, 94%, 100% { opacity: 1; } 88%, 92% { opacity: 0.2; } }
+@-webkit-keyframes wx-fall { 0% { -webkit-transform: translateY(0); opacity: 0; } 25% { opacity: 0.9; } 100% { -webkit-transform: translateY(24px); opacity: 0; } }
+@keyframes wx-fall { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translateY(24px); opacity: 0; } }
+#clock .wx .sunny .sym { -webkit-animation: wx-turn 30s linear infinite; animation: wx-turn 30s linear infinite; }
+#clock .wx .clear_night .sym { -webkit-animation: wx-glow 4s ease-in-out infinite; animation: wx-glow 4s ease-in-out infinite; }
+#clock .wx .cloud .sym, #clock .wx .partly_cloudy_day .sym, #clock .wx .partly_cloudy_night .sym, #clock .wx .foggy .sym, #clock .wx .rainy .sym {
+  -webkit-animation: wx-drift 7s ease-in-out infinite;
+  animation: wx-drift 7s ease-in-out infinite;
+}
+#clock .wx .snowflake .sym { -webkit-animation: wx-turn 12s linear infinite; animation: wx-turn 12s linear infinite; }
+#clock .wx .thunderstorm .sym { -webkit-animation: wx-flash 5s linear infinite; animation: wx-flash 5s linear infinite; }
+#clock .wx .fall { position: absolute; top: 50px; width: 3px; height: 11px; border-radius: 2px; background: currentColor; opacity: 0; -webkit-animation: wx-fall 1.2s linear infinite; animation: wx-fall 1.2s linear infinite; }
+#clock .wx .fall:nth-child(2) { left: 20px; }
+#clock .wx .fall:nth-child(3) { left: 31px; -webkit-animation-delay: 0.4s; animation-delay: 0.4s; }
+#clock .wx .fall:nth-child(4) { left: 42px; -webkit-animation-delay: 0.8s; animation-delay: 0.8s; }
+#clock .wx .snowflake .fall { width: 6px; height: 6px; border-radius: 3px; -webkit-animation-duration: 2.6s; animation-duration: 2.6s; }
 #clock .wx .temp { font-size: 100px; font-weight: 300; line-height: 100px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
 /* At most up to the cameras' grid: a long condition ends in "…". */
 #clock .wx .cond { max-width: 420px; overflow: hidden; text-overflow: ellipsis; margin-top: 12px; font-size: 32px; font-weight: 500; line-height: 1.2; color: #6E6E73; }

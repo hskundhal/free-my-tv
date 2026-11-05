@@ -510,8 +510,9 @@
     wx.innerHTML = '';
     var w = Prefs.weather() && Data.weather;
     if (!w) return;
-    var now = el('div', 'now', wx);
-    sym(Data.symbol(w.code, w.isDay), now);
+    var now = el('div', 'now', wx), name = Data.symbol(w.code, w.isDay), icon = el('span', 'icon ' + name, now);
+    sym(name, icon);   // animated by its kind (home.css): the sun turns, clouds drift...
+    if (/rainy|thunderstorm|snowflake/.test(name)) for (var d = 0; d < 3; d++) el('i', 'fall', icon);   // ...rain or snow falls
     el('span', 'temp', now, Data.degrees(w.temp));
     el('div', 'cond', wx, Data.condition(w.code, w.isDay) + (Data.city ? ' · ' + Data.city : ''));
   }
@@ -1603,6 +1604,35 @@
   }
 
   /**
+   * background=weather: the background's color from the weather now (Open-Meteo's WMO codes), a dark gradient under
+   * light text: clear, partly cloudy, overcast or fog, rain, snow, storm; after sunset navy, whatever the sky.
+   */
+  var MOODS = [
+    [/^[01]$/, ['#2B5E9E', '#10264A']],
+    [/^2$/, ['#36536F', '#162435']],
+    [/^(3|45|48)$/, ['#4A545E', '#1C2229']],
+    [/^(5\d|6\d|8[0-2])$/, ['#1E5157', '#0A2126']],
+    [/^(7\d|8[56])$/, ['#5A7893', '#213347']],
+    [/^9\d$/, ['#3A3453', '#14111E']]
+  ], NIGHT_MOOD = ['#15223F', '#060A15'], moodNow = '', moodFront = 0;
+
+  function renderMood() {
+    var w = CONFIG.background === 'weather' && Data.weather;
+    if (!w) return;
+    var colors = Data.isNight(Date.now()) ? NIGHT_MOOD : MOODS[2][1];   // a code not listed: overcast's
+    for (var i = 0; colors !== NIGHT_MOOD && i < MOODS.length; i++) if (MOODS[i][0].test(String(w.code))) colors = MOODS[i][1];
+    if (colors.join() === moodNow) return;
+    moodNow = colors.join();
+    var layers = document.querySelectorAll('#sky .mood'), back = layers[1 - moodFront];
+    paint(back, colors[0], colors[1]);
+    setClass(back, 'on', true);
+    setClass(layers[moodFront], 'on', false);
+    moodFront = 1 - moodFront;
+    setClass(body, 'mood-bg', true);
+    checkNight();
+  }
+
+  /**
    * screensaver=false: nothing takes over the screen, so the home screen moves a few pixels every 3 minutes, round a
    * small circle, and the clock, the shelf and the buttons never sit on the same pixels for hours.
    */
@@ -1619,7 +1649,7 @@
   var lastNight = null;
 
   function checkNight() {
-    var night = !!photoUrl || Data.isNight(Date.now());   // over a photo, always the night look: light text on a shade
+    var night = !!photoUrl || !!moodNow || Data.isNight(Date.now());   // over a photo or a mood: light text
     setClass(body, 'night', night);
     if (night === lastNight) return;
     lastNight = night;
@@ -1815,6 +1845,7 @@
     renderCards();
     renderPanels();
     if (!photoUrl) nextPhoto();   // the first photo as soon as there are picks
+    renderMood();   // a new forecast, maybe another sky
     checkNight();
   });
 
@@ -1858,7 +1889,9 @@
   });
   if (CONFIG.photoBackground) setInterval(nextPhoto, PHOTO_EVERY);
   if (CONFIG.screensaver === false) setInterval(shiftHome, 3 * 60000);
+  renderMood();   // from the last forecast, at once
   setInterval(function () {
+    renderMood();   // sunset and sunrise
     checkNight();
     Data.refresh();
     if (CONFIG.screensaver !== false && !saverOn && !sheetOpen() && st.zone !== Z.CAM && Date.now() - idleAt > SAVER_AFTER) showSaver();
@@ -1866,5 +1899,6 @@
   }, 30000);
 
   // For the browser preview and tests.
-  window.FreeMyTV = {state: st, move: move, activate: activate, back: back, showSaver: showSaver, hideSaver: hideSaver, toast: toast};
+  window.FreeMyTV = {state: st, move: move, activate: activate, back: back, showSaver: showSaver, hideSaver: hideSaver, toast: toast,
+    sky: function () { renderPanels(); renderMood(); }};
 })();
