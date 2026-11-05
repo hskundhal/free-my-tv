@@ -25,9 +25,11 @@ var Kasa = (function () {
     try { localStorage.setItem(KEY, JSON.stringify({token: token, uuid: uuid})); } catch (e) {}
   }
 
-  // "Living room light" shows as "Living room". on: true, false, or null while unknown (not read yet, offline).
-  (config.lights || []).forEach(function (name) {
-    lights.push({name: name, label: name.replace(/\s+light$/i, ''), id: '', url: '', on: null, busy: false});
+  // "Living room light" shows as "Living room", "Tv light=TV plug" as "TV plug". on: true, false, or null while
+  // unknown (not read yet, offline).
+  (config.lights || []).forEach(function (entry) {
+    var parts = entry.split('='), name = parts[0].trim(), label = (parts[1] || '').trim() || name.replace(/\s+light$/i, '');
+    lights.push({name: name, label: label, id: '', url: '', on: null, busy: false});
   });
 
   function post(url, body, done) {

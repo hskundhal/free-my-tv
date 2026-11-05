@@ -428,11 +428,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clock .wx .rainy .fall, #clock .wx .thunderstorm .fall { background: #5AB4FF; }
 #clock .wx .snowflake .fall { background: #FFF; }
 /* The next 6 hours at the end of the row: small icons in the weather's colors, still, the hour faint under each. */
-#clock .wx .hrs { display: inline-block; vertical-align: top; margin-left: 24px; padding-top: 28px; font-size: 13px; line-height: 16px; }
+#clock .wx .hrs { display: inline-block; vertical-align: top; margin-left: 24px; padding-top: 18px; font-size: 13px; line-height: 16px; }
 #clock .wx .hr { display: inline-block; width: 27px; text-align: center; vertical-align: top; }
 #clock .wx .hr .sym { display: block; width: 22px; height: 22px; margin: 0 auto 5px; -webkit-animation: none; animation: none; }
 #clock .wx .hr i { display: block; font-style: normal; font-weight: 500; color: #6E6E73; }
 .night #clock .wx .hr i { color: rgba(245, 245, 247, 0.55); }
+/* Today's high and low under the hours. */
+#clock .wx .hrs .range { margin-top: 4px; padding-left: 4px; font-size: 14px; font-weight: 500; color: #6E6E73; }
+.night #clock .wx .hrs .range { color: rgba(245, 245, 247, 0.72); }
 #clock .wx .temp { font-size: 100px; font-weight: 400; line-height: 100px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
 /* At most up to the cameras' grid: a long condition ends in "…". */
 #clock .wx .cond { max-width: 420px; overflow: hidden; text-overflow: ellipsis; margin-top: 12px; font-size: 32px; font-weight: 400; line-height: 1.2; color: #6E6E73; }
@@ -449,26 +452,28 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #events .title { color: rgba(245, 245, 247, 0.72); }
 
 /* lights: Kasa switches under the calendar, a pill each; its dot glows amber while the light is on. */
-#lights { position: absolute; left: 78px; top: 704px; width: 900px; height: 64px; display: none; }
+/* Pills as wide as their names, side by side: five fit before the cameras. */
+#lights { position: absolute; left: 78px; top: 704px; width: 900px; height: 64px; white-space: nowrap; display: none; }
 .no-picks #lights { display: block; }
 .light {
-  position: absolute;
-  top: 0;
-  width: 270px;
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
   height: 64px;
+  margin-right: 14px;
+  padding: 0 24px 0 50px;
   border-radius: 32px;
   background: rgba(0, 0, 0, 0.06);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
   color: #1D1D1F;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 500;
   line-height: 64px;
   white-space: nowrap;
   -webkit-transition: -webkit-transform 0.2s, background-color 0.3s, opacity 0.3s;
   transition: transform 0.2s, background-color 0.3s, opacity 0.3s;
 }
-.light .dot { position: absolute; left: 24px; top: 22px; width: 20px; height: 20px; border-radius: 10px; background: rgba(0, 0, 0, 0.2); -webkit-transition: background-color 0.3s, box-shadow 0.3s; transition: background-color 0.3s, box-shadow 0.3s; }
-.light .label { position: absolute; left: 60px; right: 20px; overflow: hidden; text-overflow: ellipsis; }
+.light .dot { position: absolute; left: 20px; top: 23px; width: 18px; height: 18px; border-radius: 9px; background: rgba(0, 0, 0, 0.2); -webkit-transition: background-color 0.3s, box-shadow 0.3s; transition: background-color 0.3s, box-shadow 0.3s; }
 .light.on { background: rgba(255, 196, 77, 0.24); }
 .light.on .dot { background: #FFC44D; box-shadow: 0 0 14px rgba(255, 196, 77, 0.9); }
 .light.unknown { opacity: 0.45; }

@@ -522,17 +522,22 @@
       sym(hourName, cell);
       el('i', '', cell, (/\d+/.exec(Data.hour(x.at)) || [''])[0]);   // "5 PM" → "5"
     }
+    el('div', 'range', hours, trf('H:{max}', {max: Data.degrees(w.max)}) + ' · ' + trf('L:{min}', {min: Data.degrees(w.min)}));
     el('div', 'cond', wx, Data.condition(w.code, w.isDay) + (Data.city ? ' · ' + Data.city : ''));
     fitHours();
   }
 
   /** As many of the hours as fit before the cameras (or the screen's edge): the time and the temperature change width. */
   function fitHours() {
-    var cells = document.querySelectorAll('#clock .wx .hr');
-    if (!cells.length || !$('clock').offsetWidth) return;   // not laid out: the picks show, or the weather is off
+    var box = document.querySelector('#clock .wx .hrs');
+    if (!box || !$('clock').offsetWidth) return;   // not laid out: the picks show, or the weather is off
+    var cells = box.querySelectorAll('.hr'), range = box.querySelector('.range');
     var limit = (CAMS.length ? $('cams').getBoundingClientRect().left : window.innerWidth) - 12;
     for (var i = 0; i < cells.length; i++) cells[i].style.display = '';
-    for (var n = cells.length; n > 0 && cells[n - 1].getBoundingClientRect().right > limit; n--) cells[n - 1].style.display = 'none';
+    range.style.display = '';
+    // The box is as wide as its widest line, the hours or the range under them.
+    for (var n = cells.length; n > 0 && box.getBoundingClientRect().right > limit; n--) cells[n - 1].style.display = 'none';
+    if (box.getBoundingClientRect().right > limit) range.style.display = 'none';
   }
 
   // MARK: - Lights: Kasa switches as toggles under the calendar (kasa_user, lights; kasa.js)
@@ -544,7 +549,6 @@
     var holder = $('lights');
     for (var i = 0; i < Kasa.lights.length; i++) {
       var pill = el('div', 'light', holder);
-      pill.style.left = i * 290 + 'px';
       el('span', 'dot', pill);
       el('span', 'label', pill, Kasa.lights[i].label);
       hover(pill, Z.LIGHTS, i);
