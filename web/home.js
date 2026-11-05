@@ -415,13 +415,16 @@
 
   // MARK: - Picks and background
 
+  /** picks=false in config.properties: no picks on the home screen (the clock instead), though they're still fetched. */
+  function picksShown() { return Data.hasKey() && CONFIG.picks !== false; }
+
   function renderCards() {
-    var list = Data.picks(TAB_KIND[st.tab]);
+    var list = picksShown() ? Data.picks(TAB_KIND[st.tab]) : [];
     var holder = $('cards');
     setClass(body, 'no-picks', !list.length);
     if (list.length && st.zone === Z.CAMS) st.zone = Z.SHELF;   // the picks take the cameras' place
-    setClass(body, 'no-key', !Data.hasKey());   // as on Android: no title or tabs that could never show anything
-    if (!Data.hasKey() && st.zone === Z.TOP && st.top < 3) st.top = 3;
+    setClass(body, 'no-key', !picksShown());   // as on Android: no title or tabs that could never show anything
+    if (!picksShown() && st.zone === Z.TOP && st.top < 3) st.top = 3;
     var same = list.length === cards.length;
     for (var i = 0; same && i < list.length; i++) same = list[i].id === cards[i].id && list[i].backdrop === cards[i].backdrop && list[i].meta === cards[i].meta;
     if (same && holder.children.length === list.length) return;
@@ -588,7 +591,7 @@
     var d = $('drawer');
     d.innerHTML = '';
     drawerItems = [];
-    for (var i = 0; i < inputs.length; i++) {
+    for (var i = 0; CONFIG.drawerInputs !== false && i < inputs.length; i++) {
       var x = inputs[i];
       drawerItems.push({label: x.label || tr('Live TV'), symbol: x.symbol, off: !x.connected, run: launcher(x.id, x.label)});
     }
@@ -1258,6 +1261,7 @@
       case Z.TOP:
         if (st.top < 3) return;
         if (st.top === 3) { var live = liveTV(); if (live) launcher(live.id, tr('Live TV'))(); }
+        else if (st.top === 4 && !drawerInputs) showInputs();
         else if (st.top === 4) { st.zone = Z.SHELF; openDrawer(); st.drawer = 1 < drawerInputs ? 1 : 0; updateFocus(); }
         else openSettings();
         return;
@@ -1323,7 +1327,7 @@
         else if (dy < 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = nearest(cardNodes, centerX(tiles[st.shelf])); }
           else if (camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(tiles[st.shelf])); }
-          else { st.zone = Z.TOP; st.top = Data.hasKey() ? st.tab : 3; }
+          else { st.zone = Z.TOP; st.top = picksShown() ? st.tab : 3; }
         }
         break;
       case Z.CARDS:
@@ -1333,7 +1337,7 @@
         break;
       case Z.TOP:
         if (dx) {
-          st.top = Math.max(Data.hasKey() ? 0 : 3, Math.min(5, st.top + dx));   // without the picks the tabs can't hold focus
+          st.top = Math.max(picksShown() ? 0 : 3, Math.min(5, st.top + dx));   // without the picks the tabs can't hold focus
           if (st.top < 3) selectTab(st.top);   // as on Apple TV: focusing a tab selects it
         } else if (dy > 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = Math.min(cards.length - 1, st.top < 3 ? 0 : cards.length - 1); }
@@ -1413,7 +1417,7 @@
       if (saverOn || (sheetOpen() !== (zone === Z.APPS || zone === Z.SETTINGS || zone === Z.EDIT || zone === Z.LANG || zone === Z.CITY || zone === Z.KEY || zone === Z.ABOUT))) return;
       if (zone === Z.DRAWER && st.zone !== Z.DRAWER) return;
       if (zone !== Z.DRAWER && st.zone === Z.DRAWER && zone !== Z.SHELF) return;
-      if (zone === Z.TOP && index < 3 && !Data.hasKey()) return;   // the tabs are hidden without the picks
+      if (zone === Z.TOP && index < 3 && !picksShown()) return;   // the tabs are hidden without the picks
       if (zone === Z.SHELF && st.zone === Z.DRAWER) closeDrawer();
       st.zone = zone;
       if (zone === Z.TOP) { st.top = index; if (index < 3) selectTab(index); }
@@ -1539,12 +1543,49 @@
     updateFocus();
   }
 
+  // MARK: - Photo background (photo_background=true) and, without the screensaver, a moving home screen
+
+  /** The picks' photos (the screensaver's) behind the home screen, sharp: a new one every 5 minutes, crossfading. */
+  var PHOTO_EVERY = 5 * 60000, photoAt = -1, photoUrl = '', photoFront = 0;
+
+  function nextPhoto() {
+    var photos = CONFIG.photoBackground ? saverPhotos() : [];
+    if (!photos.length) return;
+    photoAt = (photoAt + 1) % photos.length;
+    var url = Data.image(photos[photoAt].backdrop, 'original');
+    if (url === photoUrl) return;
+    var img = new Image();
+    img.onload = function () {
+      var layers = document.querySelectorAll('#sky .photo'), back = layers[1 - photoFront];
+      photoUrl = url;
+      back.style.backgroundImage = 'url(' + url + ')';
+      setClass(back, 'on', true);
+      setClass(layers[photoFront], 'on', false);
+      photoFront = 1 - photoFront;
+      setClass(body, 'photo-bg', true);
+      checkNight();
+    };
+    img.src = url;
+  }
+
+  /**
+   * screensaver=false: nothing takes over the screen, so the home screen moves a few pixels every 3 minutes, round a
+   * small circle, and the clock, the shelf and the buttons never sit on the same pixels for hours.
+   */
+  var SHIFTS = [[0, 0], [5, 2], [8, 6], [3, 9], [-3, 7], [-7, 3], [-6, -3], [-1, -5]], shiftAt = 0;
+
+  function shiftHome() {
+    var s = SHIFTS[++shiftAt % SHIFTS.length], home = $('home');
+    home.style.left = s[0] + 'px';
+    home.style.top = s[1] + 'px';
+  }
+
   // MARK: - Night, clock, screensaver
 
   var lastNight = null;
 
   function checkNight() {
-    var night = Data.isNight(Date.now());
+    var night = !!photoUrl || Data.isNight(Date.now());   // over a photo, always the night look: light text on a shade
     setClass(body, 'night', night);
     if (night === lastNight) return;
     lastNight = night;
@@ -1675,14 +1716,33 @@
 
   function loadApps(done) {
     TV.apps(function (list) {
-      apps = list.filter(function (a) { return !hidden(a); });
-      Data.setApps(apps);
-      pickShelf();
       TV.inputs(function (list2) {
         inputs = list2;
+        apps = list.filter(function (a) { return !hidden(a); });
+        Data.setApps(apps);   // the picks come from the apps only
+        apps = apps.concat(inputApps());
+        pickShelf();
         if (done) done();
       });
     });
+  }
+
+  /** The HDMI inputs as the shelf, its editor and All Apps have them: opened as apps are, by their id (TV.launch). */
+  function inputApps() {
+    var out = [];
+    for (var i = 0; i < inputs.length; i++) {
+      var x = inputs[i], app = {id: x.id, title: x.label, input: true};
+      if (x.key !== 'live' && !hidden(app)) out.push(app);
+    }
+    return out;
+  }
+
+  /** HDMI Inputs with drawer_inputs=false: the first input on the shelf, or All Apps when none is there. */
+  function showInputs() {
+    for (var i = 0; i < shelf.length; i++) {
+      if (shelf[i].input) { st.zone = Z.SHELF; st.shelf = i; updateFocus(); return; }
+    }
+    openApps();
   }
 
   /** Back to the home screen (the app was opened again): the shelf, everything closed, the first tab at its first pick. */
@@ -1701,6 +1761,7 @@
     renderQuotes();
     renderCards();
     renderPanels();
+    if (!photoUrl) nextPhoto();   // the first photo as soon as there are picks
     checkNight();
   });
 
@@ -1739,12 +1800,15 @@
   loadApps(function () {
     renderAll();
     restInDrawer();
+    nextPhoto();   // from the picks kept from last time, before the new ones come
     Data.refresh();
   });
+  if (CONFIG.photoBackground) setInterval(nextPhoto, PHOTO_EVERY);
+  if (CONFIG.screensaver === false) setInterval(shiftHome, 3 * 60000);
   setInterval(function () {
     checkNight();
     Data.refresh();
-    if (!saverOn && !sheetOpen() && st.zone !== Z.CAM && Date.now() - idleAt > SAVER_AFTER) showSaver();
+    if (CONFIG.screensaver !== false && !saverOn && !sheetOpen() && st.zone !== Z.CAM && Date.now() - idleAt > SAVER_AFTER) showSaver();
     if (saverOn) tickSaverClock($('saver').querySelector('.clock'));
   }, 30000);
 

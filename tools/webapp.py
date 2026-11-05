@@ -15,7 +15,8 @@ import translate  # noqa: E402  (the catalogues and the keys the web app uses)
 
 GENERIC = {'tmdbKey': '', 'tmdbRegion': '', 'latitude': '', 'longitude': '', 'city': '', 'language': 'auto',
            'currency': '', 'temperature': 'auto', 'theme': 'auto', 'showCrypto': True, 'hideAnimation': False, 'hideApps': [],
-           'shelfApps': [], 'drawerFirst': False, 'cameras': [], 'cameraUser': '', 'cameraPassword': ''}
+           'shelfApps': [], 'drawerFirst': False, 'cameras': [], 'cameraUser': '', 'cameraPassword': '', 'picks': True,
+           'photoBackground': False, 'screensaver': True, 'drawerInputs': True}
 
 
 def config_from_args(args):
@@ -69,6 +70,10 @@ def read_config(path):
         'cameras': cameras(values.get('cameras', '')),
         'cameraUser': values.get('camera_user', ''),
         'cameraPassword': values.get('camera_password', ''),
+        'picks': values.get('picks', 'true').lower() != 'false',
+        'photoBackground': values.get('photo_background', 'false').lower() == 'true',
+        'screensaver': values.get('screensaver', 'true').lower() != 'false',
+        'drawerInputs': values.get('drawer_inputs', 'true').lower() != 'false',
     }
 
 

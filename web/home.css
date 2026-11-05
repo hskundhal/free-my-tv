@@ -65,6 +65,25 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #sky .night { opacity: 1; }
 .night #sky .veil { background: rgba(11, 11, 13, 0.78); }
 .night #sky .lift { background: #000; }
+/* photo_background: the picks' photos, sharp, crossfading; with the night look, and a shade darker at the left (the
+   clock) and the bottom (the shelf) instead of the veil. */
+#sky .photo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; -webkit-transition: opacity 2s; transition: opacity 2s; }
+#sky .photo.on { opacity: 1; }
+#sky .scrim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  /* Down: darker under the buttons and the quotes, clear, then darker under the shelf. Across: the clock's side darkest;
+     the photo dimmed everywhere, so a busy one stays a background. */
+  background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.62)), -webkit-linear-gradient(left, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.44));
+  background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.62)), linear-gradient(to right, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.4) 55%, rgba(0, 0, 0, 0.44));
+}
+.photo-bg #sky .scrim { display: block; }
+.photo-bg #sky .veil { opacity: 0; }
+.photo-bg #clock, .photo-bg #quotes { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
 .drawer-open #sky .lift { opacity: 0.32; }
 .night.drawer-open #sky .lift { opacity: 0.42; }
 
