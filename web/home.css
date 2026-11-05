@@ -83,26 +83,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .mood-bg #sky .glow { display: block; }
 .mood-bg #sky .veil { opacity: 0; }
-/* Background photos (Home Settings; photo_background at first): the picks' photos at full resolution, crossfading,
-   mostly over the night gradient; with the night look, and a shade
-   darker at the left (the clock) and the bottom (the shelf) instead of the veil. */
-#sky .photo { position: absolute; left: -2%; top: -2%; width: 104%; height: 104%; opacity: 0; -webkit-transition: opacity 2s; transition: opacity 2s; }
-#sky .photo.on { opacity: 0.9; }
-#sky .scrim {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  display: none;
-  /* Down: darker under the buttons and the quotes, clear, then darker under the shelf. Across: the clock's side darkest;
-     the photo dimmed everywhere, so a busy one stays a background. */
-  background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.5)), -webkit-linear-gradient(left, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.18) 52%, rgba(0, 0, 0, 0.24));
-  background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.5)), linear-gradient(to right, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.18) 52%, rgba(0, 0, 0, 0.24));
-}
-.photo-bg #sky .scrim { display: block; }
-.photo-bg #sky .veil { opacity: 0; }
-.photo-bg #clock, .photo-bg #quotes { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
 .drawer-open #sky .lift { opacity: 0.32; }
 .night.drawer-open #sky .lift { opacity: 0.42; }
 
@@ -190,27 +170,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #quotes svg { width: 15px; height: 15px; vertical-align: -1px; margin-right: 6px; fill: rgba(142, 142, 147, 0.7); }
 #quotes.hide { opacity: 0; }
 .night #quotes { color: rgba(245, 245, 247, 0.62); }
-/* photo_background: the photo's title under the quotes, smaller and fainter. */
-#photoname {
-  position: absolute;
-  right: 80px;
-  top: 212px;
-  max-width: 640px;
-  display: none;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 24px;
-  color: rgba(245, 245, 247, 0.45);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
-  -webkit-transition: opacity 0.17s;
-  transition: opacity 0.17s;
-}
-.photo-bg #photoname { display: block; }
-#quotes:empty + #photoname { top: 182px; }   /* no quotes (show_crypto=false): in their place, under the buttons */
-#photoname.hide { opacity: 0; }
 .night #quotes svg { fill: rgba(245, 245, 247, 0.55); }
 
 /* Live TV, HDMI Inputs and Settings: glass circles; the focused one turns white, with its name below. */
@@ -415,7 +374,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #events .title { color: #6E6E73; }
 .night #events .ev { color: #F5F5F7; }
 .night #events .title { color: rgba(245, 245, 247, 0.72); }
-.photo-bg #events { text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
 
 /* lights: Kasa switches under the calendar, a pill each; its dot glows amber while the light is on. */
 #lights { position: absolute; left: 78px; top: 704px; width: 900px; height: 64px; display: none; }

@@ -335,7 +335,6 @@
     list = $('buttons').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.TOP && st.top === 3 + i);
     setClass($('quotes'), 'hide', st.zone === Z.TOP && st.top >= 3);
-    setClass($('photoname'), 'hide', st.zone === Z.TOP && st.top >= 3);   // under the quotes: gone with them
     layoutCards();
     list = $('cards').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.CARDS && st.card === i);
@@ -422,8 +421,8 @@
 
   // MARK: - Picks and background
 
-  /** Home Settings → Picks off (picks=false at first): the clock in their place, though they're still fetched. */
-  function picksShown() { return Data.hasKey() && Prefs.showPicks(); }
+  /** picks=false in config.properties: no picks on the home screen (the clock instead). */
+  function picksShown() { return Data.hasKey() && CONFIG.picks !== false; }
 
   function renderCards() {
     var list = picksShown() ? Data.picks(TAB_KIND[st.tab]) : [];
@@ -592,7 +591,7 @@
     platter.style.width = (width + 2 * pad) + 'px';
     platter.style.top = (814 + 126 - th) + 'px';
     platter.style.height = (th + 2 * pad) + 'px';
-    $('quotes').style.right = $('photoname').style.right = (1920 - left - width) + 'px';
+    $('quotes').style.right = (1920 - left - width) + 'px';
     var tiles = $('tiles');
     tiles.innerHTML = '';
     tileStep = tw + gap;
@@ -818,16 +817,12 @@
         step: function (d) { cycle('temperature', ['auto', 'C', 'F'], unit, d); renderPanels(); }},
       {label: tr('Theme'), value: theme === 'light' ? tr('Light') : theme === 'dark' ? tr('Dark') : auto,
         step: function (d) { cycle('theme', ['auto', 'light', 'dark'], theme, d); checkNight(); }},
-      {label: tr('Picks'), toggle: Prefs.showPicks(),
-        step: function () { Prefs.set('showPicks', !Prefs.showPicks()); renderCards(); }},
       {label: tr('Picks per tab'), value: String(Prefs.cards()),
         step: function (d) { Prefs.set('cards', 3 + (Prefs.cards() - 3 + (d || 1) + 4) % 4); renderCards(); }},
       {label: tr('Watch from the screensaver'), toggle: Prefs.saverWatch(),
         step: function () { Prefs.set('saverWatch', !Prefs.saverWatch()); }},
       {label: tr('Weather widget'), toggle: Prefs.weather(),
         step: function () { Prefs.set('weather', !Prefs.weather()); renderPanels(); }},
-      {label: tr('Background photos'), toggle: Prefs.photos(),
-        step: function () { Prefs.set('photos', !Prefs.photos()); photosChanged(); }},
       {label: tr('City'), value: Prefs.city() || '—', opens: true, city: true,
         step: function (d) { if (d >= 0) openCities(); }},
       {label: tr('Forecast'), value: Prefs.forecast() === 'days' ? tr('Next days') : tr('Next hours'),
@@ -1622,48 +1617,7 @@
     updateFocus();
   }
 
-  // MARK: - Photo background (photo_background=true) and, without the screensaver, a moving home screen
-
-  /** The picks' photos (the screensaver's) behind the home screen: a new one every 5 minutes, crossfading. */
-  var PHOTO_EVERY = 5 * 60000, photoAt = -1, photoUrl = '', photoFront = 0;
-
-  function nextPhoto() {
-    var photos = Prefs.photos() ? saverPhotos() : [];
-    if (!photos.length) return;
-    photoAt = (photoAt + 1) % photos.length;
-    var pick = photos[photoAt], url = Data.image(pick.backdrop, 'original');
-    if (url === photoUrl) return;
-    var img = new Image();
-    img.onload = function () {
-      if (!Prefs.photos()) return;   // switched off while it came
-      var layers = document.querySelectorAll('#sky .photo'), back = layers[1 - photoFront];
-      photoUrl = url;
-      $('photoname').textContent = pick.title;
-      // Full resolution, drawn at the screen's size: the canvas keeps 1920 x 1080, not a 4K original's decoded pixels.
-      var ctx = back.getContext('2d');
-      ctx.drawImage(img, 0, 0, back.width, back.height);
-      // A slate wash: lower contrast, the shadows lifted and the highlights softened, still sharp (baked in once, not
-      // a CSS filter the TV would redraw through every crossfade).
-      ctx.fillStyle = 'rgba(70, 74, 82, 0.3)';
-      ctx.fillRect(0, 0, back.width, back.height);
-      setClass(back, 'on', true);
-      setClass(layers[photoFront], 'on', false);
-      photoFront = 1 - photoFront;
-      setClass(body, 'photo-bg', true);
-      checkNight();
-    };
-    img.src = url;
-  }
-
-  /** Home Settings → Background photos: on, a photo at once; off, the weather's sky (or the plain one) again. */
-  function photosChanged() {
-    photoUrl = '';
-    if (Prefs.photos()) { nextPhoto(); return; }
-    var layers = document.querySelectorAll('#sky .photo');
-    for (var i = 0; i < layers.length; i++) setClass(layers[i], 'on', false);
-    setClass(body, 'photo-bg', false);
-    checkNight();
-  }
+  // MARK: - Weather mood (background=weather) and, without the screensaver, a moving home screen
 
   /**
    * background=weather: the background's color from the weather now (Open-Meteo's WMO codes), a dark gradient under
@@ -1711,7 +1665,7 @@
   var lastNight = null;
 
   function checkNight() {
-    var night = !!photoUrl || !!moodNow || Data.isNight(Date.now());   // over a photo or a mood: light text
+    var night = !!moodNow || Data.isNight(Date.now());   // over a mood: light text
     setClass(body, 'night', night);
     if (night === lastNight) return;
     lastNight = night;
@@ -1906,7 +1860,6 @@
     renderQuotes();
     renderCards();
     renderPanels();
-    if (!photoUrl) nextPhoto();   // the first photo as soon as there are picks
     renderMood();   // a new forecast, maybe another sky
     checkNight();
   });
@@ -1947,10 +1900,8 @@
   loadApps(function () {
     renderAll();
     restInDrawer();
-    nextPhoto();   // from the picks kept from last time, before the new ones come
     Data.refresh();
   });
-  setInterval(nextPhoto, PHOTO_EVERY);   // nothing while Background photos is off
   if (CONFIG.screensaver === false) setInterval(shiftHome, 3 * 60000);
   renderMood();   // from the last forecast, at once
   setInterval(function () {

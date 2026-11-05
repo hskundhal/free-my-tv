@@ -69,10 +69,6 @@ var Prefs = (function () {
     temperature: function () { return pick('temperature', CONFIG.temperature || 'auto'); },
     theme: function () { return pick('theme', CONFIG.theme || 'auto'); },
     weather: function () { return pick('weather', true); },
-    /** Home Settings → Background photos: the picks' photos behind the home screen (photo_background, at first). */
-    photos: function () { return pick('photos', CONFIG.photoBackground === true) === true; },
-    /** Home Settings → Picks: the picks on the home screen, in the clock's place (picks, at first). */
-    showPicks: function () { return pick('showPicks', CONFIG.picks !== false) === true; },
     /** OK on the screensaver opens the title it shows, in its app; any other key only closes it (off by default). */
     saverWatch: function () { return pick('saverWatch', false) === true; },
     /** The weather card's forecast: 'hours' (the next 6 hours) or 'days' (the next 5 days). */
