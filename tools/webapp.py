@@ -134,9 +134,14 @@ def files(config, made_by):
         if name.endswith('.png') or name.startswith('LICENSE'):
             with open(os.path.join(symbols, name), 'rb') as f:
                 out['symbols/' + name] = f.read()
-    for name in ('InterVariable.ttf', 'OFL.txt'):
-        with open(os.path.join(ROOT, 'app', 'assets', 'fonts', name), 'rb') as f:
+    # Inter's weights one file each (web/fonts), not the variable font Android uses: older TVs' engines (Tizen 3,
+    # webOS 3) don't read a variable font's axes and draw every weight as Regular.
+    fonts = os.path.join(web, 'fonts')
+    for name in sorted(os.listdir(fonts)):
+        with open(os.path.join(fonts, name), 'rb') as f:
             out['fonts/' + name] = f.read()
+    with open(os.path.join(ROOT, 'app', 'assets', 'fonts', 'OFL.txt'), 'rb') as f:
+        out['fonts/OFL.txt'] = f.read()
     return out
 
 
