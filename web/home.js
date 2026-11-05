@@ -1573,8 +1573,8 @@
 
   // MARK: - Photo background (photo_background=true) and, without the screensaver, a moving home screen
 
-  /** The picks' photos (the screensaver's) behind the home screen, sharp: a new one every 5 minutes, crossfading. */
-  var PHOTO_EVERY = 5 * 60000, photoAt = -1, photoUrl = '', photoFront = 0;
+  /** The picks' photos (the screensaver's) behind the home screen: a new one every 2 minutes, crossfading. */
+  var PHOTO_EVERY = 2 * 60000, photoAt = -1, photoUrl = '', photoFront = 0;
 
   function nextPhoto() {
     var photos = CONFIG.photoBackground ? saverPhotos() : [];
