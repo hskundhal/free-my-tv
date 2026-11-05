@@ -824,6 +824,8 @@
         step: function () { Prefs.set('saverWatch', !Prefs.saverWatch()); }},
       {label: tr('Weather widget'), toggle: Prefs.weather(),
         step: function () { Prefs.set('weather', !Prefs.weather()); renderPanels(); }},
+      {label: tr('Background photos'), toggle: Prefs.photos(),
+        step: function () { Prefs.set('photos', !Prefs.photos()); photosChanged(); }},
       {label: tr('City'), value: Prefs.city() || '—', opens: true, city: true,
         step: function (d) { if (d >= 0) openCities(); }},
       {label: tr('Forecast'), value: Prefs.forecast() === 'days' ? tr('Next days') : tr('Next hours'),
@@ -1624,22 +1626,19 @@
   var PHOTO_EVERY = 2 * 60000, photoAt = -1, photoUrl = '', photoFront = 0;
 
   function nextPhoto() {
-    var photos = CONFIG.photoBackground ? saverPhotos() : [];
+    var photos = Prefs.photos() ? saverPhotos() : [];
     if (!photos.length) return;
     photoAt = (photoAt + 1) % photos.length;
-    var pick = photos[photoAt], url = Data.image(pick.backdrop, 'w780');   // enough for the 480-wide first step
+    var pick = photos[photoAt], url = Data.image(pick.backdrop, 'original');
     if (url === photoUrl) return;
     var img = new Image();
     img.onload = function () {
+      if (!Prefs.photos()) return;   // switched off while it came
       var layers = document.querySelectorAll('#sky .photo'), back = layers[1 - photoFront];
       photoUrl = url;
       $('photoname').textContent = pick.title;
-      // 480 wide, then the 960-wide canvas, then the screen: each step smooths the last, the photo clear, a touch soft.
-      var tiny = document.createElement('canvas');
-      tiny.width = 480;
-      tiny.height = 270;
-      tiny.getContext('2d').drawImage(img, 0, 0, tiny.width, tiny.height);
-      back.getContext('2d').drawImage(tiny, 0, 0, back.width, back.height);
+      // Full resolution, drawn at the screen's size: the canvas keeps 1920 x 1080, not a 4K original's decoded pixels.
+      back.getContext('2d').drawImage(img, 0, 0, back.width, back.height);
       setClass(back, 'on', true);
       setClass(layers[photoFront], 'on', false);
       photoFront = 1 - photoFront;
@@ -1647,6 +1646,16 @@
       checkNight();
     };
     img.src = url;
+  }
+
+  /** Home Settings → Background photos: on, a photo at once; off, the weather's sky (or the plain one) again. */
+  function photosChanged() {
+    photoUrl = '';
+    if (Prefs.photos()) { nextPhoto(); return; }
+    var layers = document.querySelectorAll('#sky .photo');
+    for (var i = 0; i < layers.length; i++) setClass(layers[i], 'on', false);
+    setClass(body, 'photo-bg', false);
+    checkNight();
   }
 
   /**
@@ -1934,7 +1943,7 @@
     nextPhoto();   // from the picks kept from last time, before the new ones come
     Data.refresh();
   });
-  if (CONFIG.photoBackground) setInterval(nextPhoto, PHOTO_EVERY);
+  setInterval(nextPhoto, PHOTO_EVERY);   // nothing while Background photos is off
   if (CONFIG.screensaver === false) setInterval(shiftHome, 3 * 60000);
   renderMood();   // from the last forecast, at once
   setInterval(function () {
