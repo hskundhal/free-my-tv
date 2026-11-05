@@ -113,13 +113,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #fx.drizzle i { height: 26px; background: rgba(170, 210, 255, 0.24); }
 #fx.snow i { border-radius: 50%; background: rgba(255, 255, 255, 0.55); -webkit-animation-name: fx-snow; animation-name: fx-snow; }
 #fx.wind i { width: 320px; height: 3px; border-radius: 2px; background: -webkit-linear-gradient(left, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)); background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)); -webkit-animation-name: fx-wind; animation-name: fx-wind; }
-#fx.fog i { left: -20%; width: 140%; height: 280px; background: -webkit-radial-gradient(center, ellipse cover, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%); background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%); -webkit-animation-name: fx-drift; animation-name: fx-drift; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out; }
+#fx.fog i { left: -20%; width: 140%; height: 280px; background: -webkit-radial-gradient(center, ellipse closest-side, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)); background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)); -webkit-animation-name: fx-drift; animation-name: fx-drift; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out; }
 /* A cloud: three soft puffs side by side, drifting across. */
 #fx.clouds i {
   width: 560px;
   height: 240px;
-  background: -webkit-radial-gradient(30% 62%, ellipse cover, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 40%), -webkit-radial-gradient(55% 42%, ellipse cover, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 46%), -webkit-radial-gradient(76% 62%, ellipse cover, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 38%);
-  background: radial-gradient(ellipse at 30% 62%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 40%), radial-gradient(ellipse at 55% 42%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 46%), radial-gradient(ellipse at 76% 62%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 38%);
+  /* Each puff its own ellipse, faded out well inside the box: sized by the box, they ended at its straight edges. */
+  background: -webkit-radial-gradient(30% 62%, 160px 78px, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0)), -webkit-radial-gradient(55% 42%, 190px 92px, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0)), -webkit-radial-gradient(76% 62%, 125px 78px, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  background: radial-gradient(160px 78px at 30% 62%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0)), radial-gradient(190px 92px at 55% 42%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0)), radial-gradient(125px 78px at 76% 62%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
   -webkit-animation-name: fx-cloud;
   animation-name: fx-cloud;
 }
@@ -426,6 +427,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clock .wx .thunderstorm .sym { background: -webkit-linear-gradient(top, #D9D2F0 56%, #FFD43B 58%); background: linear-gradient(#D9D2F0 56%, #FFD43B 58%); }
 #clock .wx .rainy .fall, #clock .wx .thunderstorm .fall { background: #5AB4FF; }
 #clock .wx .snowflake .fall { background: #FFF; }
+/* The next 6 hours at the end of the row: small icons in the weather's colors, still, the hour faint under each. */
+#clock .wx .hrs { display: inline-block; vertical-align: top; margin-left: 24px; padding-top: 28px; font-size: 13px; line-height: 16px; }
+#clock .wx .hr { display: inline-block; width: 27px; text-align: center; vertical-align: top; }
+#clock .wx .hr .sym { display: block; width: 22px; height: 22px; margin: 0 auto 5px; -webkit-animation: none; animation: none; }
+#clock .wx .hr i { display: block; font-style: normal; font-weight: 500; color: #6E6E73; }
+.night #clock .wx .hr i { color: rgba(245, 245, 247, 0.55); }
 #clock .wx .temp { font-size: 100px; font-weight: 400; line-height: 100px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
 /* At most up to the cameras' grid: a long condition ends in "…". */
 #clock .wx .cond { max-width: 420px; overflow: hidden; text-overflow: ellipsis; margin-top: 12px; font-size: 32px; font-weight: 400; line-height: 1.2; color: #6E6E73; }

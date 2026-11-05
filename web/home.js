@@ -515,7 +515,24 @@
     sym(name, icon);   // animated by its kind (home.css): the sun turns, clouds drift...
     if (/rainy|thunderstorm|snowflake/.test(name)) for (var d = 0; d < 3; d++) el('i', 'fall', icon);   // ...rain or snow falls
     el('span', 'temp', now, Data.degrees(w.temp));
+    // The next 6 hours at the end of the row: a small icon each, its hour under it.
+    var hours = el('span', 'hrs', now);
+    for (var h = 0; w.hours && h < w.hours.length && h < 6; h++) {
+      var x = w.hours[h], hourName = Data.symbol(x.code, x.day), cell = el('span', 'hr ' + hourName, hours);
+      sym(hourName, cell);
+      el('i', '', cell, (/\d+/.exec(Data.hour(x.at)) || [''])[0]);   // "5 PM" → "5"
+    }
     el('div', 'cond', wx, Data.condition(w.code, w.isDay) + (Data.city ? ' · ' + Data.city : ''));
+    fitHours();
+  }
+
+  /** As many of the hours as fit before the cameras (or the screen's edge): the time and the temperature change width. */
+  function fitHours() {
+    var cells = document.querySelectorAll('#clock .wx .hr');
+    if (!cells.length || !$('clock').offsetWidth) return;   // not laid out: the picks show, or the weather is off
+    var limit = (CAMS.length ? $('cams').getBoundingClientRect().left : window.innerWidth) - 12;
+    for (var i = 0; i < cells.length; i++) cells[i].style.display = '';
+    for (var n = cells.length; n > 0 && cells[n - 1].getBoundingClientRect().right > limit; n--) cells[n - 1].style.display = 'none';
   }
 
   // MARK: - Lights: Kasa switches as toggles under the calendar (kasa_user, lights; kasa.js)
@@ -573,6 +590,7 @@
   function tickClock() {
     renderEvents();   // an event that has ended gives way to the next
     renderClock();
+    fitHours();   // 9:59 → 10:00 is wider
     setTimeout(tickClock, 60000 - Date.now() % 60000 + 50);
   }
 
