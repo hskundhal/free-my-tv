@@ -1622,8 +1622,8 @@
 
   // MARK: - Photo background (photo_background=true) and, without the screensaver, a moving home screen
 
-  /** The picks' photos (the screensaver's) behind the home screen: a new one every 2 minutes, crossfading. */
-  var PHOTO_EVERY = 2 * 60000, photoAt = -1, photoUrl = '', photoFront = 0;
+  /** The picks' photos (the screensaver's) behind the home screen: a new one every minute, crossfading. */
+  var PHOTO_EVERY = 60000, photoAt = -1, photoUrl = '', photoFront = 0;
 
   function nextPhoto() {
     var photos = Prefs.photos() ? saverPhotos() : [];
@@ -1638,7 +1638,12 @@
       photoUrl = url;
       $('photoname').textContent = pick.title;
       // Full resolution, drawn at the screen's size: the canvas keeps 1920 x 1080, not a 4K original's decoded pixels.
-      back.getContext('2d').drawImage(img, 0, 0, back.width, back.height);
+      var ctx = back.getContext('2d');
+      ctx.drawImage(img, 0, 0, back.width, back.height);
+      // A slate wash: lower contrast, the shadows lifted and the highlights softened, still sharp (baked in once, not
+      // a CSS filter the TV would redraw through every crossfade).
+      ctx.fillStyle = 'rgba(70, 74, 82, 0.3)';
+      ctx.fillRect(0, 0, back.width, back.height);
       setClass(back, 'on', true);
       setClass(layers[photoFront], 'on', false);
       photoFront = 1 - photoFront;
