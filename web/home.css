@@ -371,7 +371,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night .card .meta { color: rgba(245, 245, 247, 0.62); }
 
 /* Without a TMDB key (or picks yet): the date and the time instead of the cards, centred at the top of the left column.
-   Regular, as the variable font drew it on older TVs, kept now that each weight has its own file. */
+   SemiBold, each weight its own file (older TVs, Tizen 3 and webOS 3, draw a variable font's weights all as Regular). */
 #clock {
   position: absolute;
   left: 80px;
@@ -379,7 +379,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   width: 728px;
   text-align: center;
   font-size: 176px;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1;
   color: #1D1D1F;
@@ -397,7 +397,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #wxtop .now { position: absolute; left: 28px; top: 18px; height: 76px; line-height: 76px; }
 #wxtop .icon { position: relative; display: inline-block; width: 60px; height: 60px; vertical-align: -6px; margin-right: 16px; }
 #wxtop .icon .sym { position: absolute; left: 0; top: 0; width: 60px; height: 60px; }
-#wxtop .temp { font-size: 72px; font-weight: 400; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#wxtop .temp { font-size: 72px; font-weight: 600; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
 #wxtop .about { position: absolute; right: 30px; top: 22px; text-align: right; }
 /* A long condition ends in "…". */
 #wxtop .cond { max-width: 400px; overflow: hidden; text-overflow: ellipsis; font-size: 30px; font-weight: 500; line-height: 38px; }
