@@ -2007,6 +2007,7 @@
   /** input_names in config.properties: what's on an input, by its name: its color, and its logo or a symbol. */
   var INPUT_LOOKS = [
     [/nintendo|switch/i, '#E60012', 'icons/nintendo.svg', ''],
+    [/^ps4$|playstation ?4/i, '#0070D1', 'icons/playstation4.svg', ''],
     [/playstation|^ps\d/i, '#0070D1', '', 'gamepad'],
     [/xbox/i, '#107C10', '', 'gamepad'],
     [/iptv|cable|set.?top/i, '#5B4FE0', '', 'live_tv']
