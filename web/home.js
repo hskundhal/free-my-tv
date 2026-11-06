@@ -539,12 +539,19 @@
 
   function lightsShown() { return Kasa.lights.length > 0 && !cards.length; }
 
-  /** The pills across the cameras' width: as wide as their names, the room left between them (12 to 48 px each). */
+  /**
+   * The pills across the cameras' width: as wide as their names with the room left between them (12 px at least); where
+   * that room would be over 48 px (a few short names), all as wide instead, 16 px apart.
+   */
   function spreadLights() {
-    var row = $('lights'), pills = row.children, n = pills.length, used = 0;
-    for (var i = 0; i < n; i++) used += pills[i].offsetWidth;
-    var gap = n > 1 ? Math.max(12, Math.min(48, Math.floor((row.clientWidth - used) / (n - 1)))) : 0;
-    for (var j = 0; j < n; j++) pills[j].style.marginRight = (j < n - 1 ? gap : 0) + 'px';
+    var row = $('lights'), pills = row.children, n = pills.length, used = 0, i;
+    for (i = 0; i < n; i++) { pills[i].style.width = ''; used += pills[i].offsetWidth; }
+    var gap = n > 1 ? Math.floor((row.clientWidth - used) / (n - 1)) : 0, even = n > 1 && gap > 48;
+    if (even) gap = 16;
+    for (i = 0; i < n; i++) {
+      if (even) pills[i].style.width = Math.floor((row.clientWidth - (n - 1) * gap) / n) + 'px';
+      pills[i].style.marginRight = (i < n - 1 ? Math.max(12, gap) : 0) + 'px';
+    }
   }
 
   /** Once, at the start: a pill per light, its dot lit while it's on; Kasa.onChange keeps them current. */
