@@ -632,13 +632,15 @@
   var shelfFirst = 0, tileStep = 0, tileLeft = 0;
 
   function renderShelf() {
-    var n = Math.min(shelf.length, SHELF_VISIBLE), pad = 40, span = 1760, inner = span - 2 * pad;
+    // The glass is an oval (home.css): its ends leave the first and last app more room (side) than above and below (pad),
+    // so that even focused, 20% larger, they stay inside its curve.
+    var n = Math.min(shelf.length, SHELF_VISIBLE), pad = 40, side = 56, span = 1760, inner = span - 2 * side;
     // 16:9 tiles, 10% smaller than Android's: never taller than 113, and the glass keeps its bottom edge.
-    var tw = Math.min(113 * 16 / 9, (inner - Math.max(0, n - 1) * 48) / Math.max(1, n)), th = tw * 9 / 16;
+    var tw = Math.min(113 * 16 / 9, (inner - Math.max(0, n - 1) * 36) / Math.max(1, n)), th = tw * 9 / 16;
     // The glass spans the content (80 to 1840: the left column's edge to the cameras'), the apps spread across it, at
     // most 120 px apart: a few are centred.
     var gap = n > 1 ? Math.min(120, (inner - n * tw) / (n - 1)) : 0;
-    var width = n * tw + Math.max(0, n - 1) * gap, left = 80 + pad + (inner - width) / 2;
+    var width = n * tw + Math.max(0, n - 1) * gap, left = 80 + side + (inner - width) / 2;
     var platter = $('platter');
     platter.style.display = n ? '' : 'none';
     platter.style.left = '80px';
