@@ -345,6 +345,9 @@
     list = $('lights').children;
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.LIGHTS && st.light === i);
     revealShelf();
+    // Fireworks as an app on the shelf takes the focus (not again while it keeps it).
+    if (st.zone === Z.SHELF && st.shelf !== sparkShelf) burst(st.shelf);
+    sparkShelf = st.zone === Z.SHELF ? st.shelf : -1;
     list = document.querySelectorAll('#drawer .key');
     for (i = 0; i < list.length; i++) setClass(list[i], 'focus', st.zone === Z.DRAWER && st.drawer === i);
     list = document.querySelectorAll('#apps .cell');
@@ -653,6 +656,50 @@
     var arrows = $('platter').children;
     arrows[0].style.visibility = shelfFirst > 0 ? '' : 'hidden';
     arrows[1].style.visibility = shelfFirst + n < shelf.length ? '' : 'hidden';
+  }
+
+  // MARK: - Fireworks: a short burst of sparks around the shelf's app as it takes the focus
+
+  var SPARK_COLORS = ['#FFD54A', '#FF7A59', '#7CDBFF', '#FFFFFF', '#C3A6FF', '#7CF29C'], sparkShelf = -1;
+
+  /** Once, at the start: 24 sparks, used again for every burst; each glows in its color (home.css: currentColor). */
+  function makeSparks() {
+    for (var i = 0; i < 24; i++) {
+      var s = el('i', '', $('sparks')).style;
+      s.background = s.color = SPARK_COLORS[i % SPARK_COLORS.length];
+    }
+  }
+
+  /**
+   * From tile i's edge outwards, falling a little as they fade. Only transform and opacity animate (older TVs), and
+   * none where the TV is too slow for transitions (lite, tv.js).
+   */
+  function burst(i) {
+    var tile = $('tiles').children[i], sparks = $('sparks').children, k, s;
+    if (!tile || !sparks.length || document.documentElement.className.indexOf('lite') >= 0) return;
+    // Where the tile ends up: the row may still be sliding (placeTiles), and the focused tile grows 20%.
+    var cx = tile.offsetLeft - shelfFirst * tileStep + tile.offsetWidth / 2, cy = tile.offsetTop + tile.offsetHeight / 2;
+    var rx = tile.offsetWidth * 0.6, ry = tile.offsetHeight * 0.6;
+    for (k = 0; k < sparks.length; k++) {
+      var a = 2 * Math.PI * (k + Math.random() * 0.6) / sparks.length, far = 70 + Math.random() * 80;
+      sparks[k].dx = Math.cos(a) * far;
+      sparks[k].dy = Math.sin(a) * far + 30;
+      sparks[k].turn = ' rotate(' + Math.round(a * 180 / Math.PI + 90) + 'deg)';   // a streak along its way out
+      s = sparks[k].style;
+      s.webkitTransition = s.transition = 'none';
+      s.left = (cx + Math.cos(a) * rx) + 'px';
+      s.top = (cy + Math.sin(a) * ry) + 'px';
+      s.opacity = '1';
+      s.webkitTransform = s.transform = 'translate(0, 0)' + sparks[k].turn + ' scale(1)';
+    }
+    void $('sparks').offsetWidth;   // laid out where they start before they move
+    for (k = 0; k < sparks.length; k++) {
+      s = sparks[k].style;
+      s.webkitTransition = '-webkit-transform 1s cubic-bezier(0.1, 0.7, 0.3, 1), opacity 1s ease-in';
+      s.transition = 'transform 1s cubic-bezier(0.1, 0.7, 0.3, 1), opacity 1s ease-in';
+      s.opacity = '0';
+      s.webkitTransform = s.transform = 'translate(' + sparks[k].dx + 'px, ' + sparks[k].dy + 'px)' + sparks[k].turn + ' scale(0.5)';
+    }
   }
 
   /** Scrolls the shelf, one app at a time, so the focused app is shown. */
@@ -1974,6 +2021,7 @@
   tickClock();
   renderCams();
   renderLights();
+  makeSparks();
   loadApps(function () {
     renderAll();
     restInDrawer();
