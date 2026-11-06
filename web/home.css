@@ -580,8 +580,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: linear-gradient(rgba(34, 34, 38, 0.72), rgba(17, 17, 19, 0.6));
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-/* Without the picks, as light as the home screen's cards: the sky shows through. */
-.no-picks #platter { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+/* Without the picks, as light as the home screen's cards (the sky shows through) and an oval as the light switches: a
+   radius past half its height rounds each end fully. */
+.no-picks #platter { border-radius: 200px; background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
 .night.no-picks #platter { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
 
 #tiles {
