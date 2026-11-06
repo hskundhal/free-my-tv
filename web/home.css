@@ -382,21 +382,23 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: none;
 }
 #clock .date { display: block; font-size: 40px; font-weight: 400; letter-spacing: 0; margin-top: 18px; color: #6E6E73; }
-/* The weather at the top left, level with the buttons: its symbol and temperature, the condition and today's high and
-   low beside them, then the next hours, each its time, symbol and temperature. Its own size and line heights. */
-#wxtop { position: absolute; left: 76px; top: 46px; height: 112px; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
+/* The weather at the top, a glass card as the drawer's were, level with the buttons and as wide as the clock's column
+   and the first column of cameras: its symbol and temperature, the condition and today's high and low beside them, then
+   the next hours, each its time, symbol and temperature. Its own size and line heights. */
+#wxtop { position: absolute; left: 76px; top: 30px; width: 1250px; height: 156px; padding-left: 32px; border-radius: 30px; box-sizing: border-box; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
 .no-picks #wxtop { display: block; }
 #wxtop:empty { display: none; }
-#wxtop .now, #wxtop .about, #wxtop .split, #wxtop .hrs { display: inline-block; vertical-align: top; }
-#wxtop .now { height: 112px; line-height: 112px; }
+#wxtop .now, #wxtop .about { display: inline-block; vertical-align: top; }
+#wxtop .now { height: 156px; line-height: 156px; }
 #wxtop .icon { position: relative; display: inline-block; width: 64px; height: 64px; vertical-align: -4px; margin-right: 18px; }
 #wxtop .icon .sym { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
 #wxtop .temp { font-size: 84px; font-weight: 400; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-#wxtop .about { margin-left: 26px; padding-top: 20px; }
+#wxtop .about { margin-left: 26px; padding-top: 40px; }
 /* A long condition ends in "…". */
-#wxtop .cond { max-width: 320px; overflow: hidden; text-overflow: ellipsis; font-size: 32px; font-weight: 500; line-height: 40px; }
+#wxtop .cond { max-width: 360px; overflow: hidden; text-overflow: ellipsis; font-size: 32px; font-weight: 500; line-height: 40px; }
 #wxtop .range { margin-top: 4px; font-size: 26px; font-weight: 500; line-height: 32px; color: #6E6E73; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-#wxtop .split { width: 2px; height: 84px; margin: 14px 40px 0 44px; background: rgba(0, 0, 0, 0.1); }
+#wxtop .split { position: absolute; left: 640px; top: 34px; width: 2px; height: 88px; background: rgba(0, 0, 0, 0.1); }
+#wxtop .hrs { position: absolute; left: 676px; right: 24px; top: 24px; }
 /* The weather icon, alive: the sun turns, the moon glows, clouds and fog drift, rain and snow fall, lightning flickers.
    Only transform and opacity animate (older TVs), prefixed too (webOS 3's Chrome 38). */
 @-webkit-keyframes wx-turn { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
@@ -436,7 +438,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #wxtop .rainy .fall, #wxtop .thunderstorm .fall { background: #5AB4FF; }
 #wxtop .snowflake .fall { background: #FFF; }
 /* The next hours: still icons in the weather's colors, the time above each and the temperature under it. */
-#wxtop .hr { display: inline-block; width: 84px; padding-top: 4px; text-align: center; vertical-align: top; }
+#wxtop .hr { display: inline-block; width: 16.6%; padding-top: 4px; text-align: center; vertical-align: top; }
 #wxtop .hr .t { font-size: 22px; font-weight: 500; line-height: 26px; color: #6E6E73; }
 #wxtop .hr .sym { display: block; width: 32px; height: 32px; margin: 8px auto; -webkit-animation: none; animation: none; }
 #wxtop .hr .d { font-size: 26px; font-weight: 500; line-height: 30px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
@@ -445,8 +447,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #wxtop .split { background: rgba(255, 255, 255, 0.16); }
 
 /* calendar_urls: the next two events under the clock's date, smaller than it: a dot, when, and the title. */
-#events { position: absolute; left: 78px; top: 492px; width: 724px; display: none; }
+/* In a glass card, as the lights under it: the column under the clock, down to the cameras' bottom edge. */
+#events { position: absolute; left: 76px; top: 476px; width: 736px; height: 124px; padding: 18px 12px 18px 24px; border-radius: 30px; box-sizing: border-box; display: none; }
 .no-picks #events { display: block; }
+#events:empty { display: none; }
 #events .ev { position: relative; padding-left: 28px; font-size: 28px; font-weight: 500; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1D1D1F; }
 #events .ev::before { content: ''; position: absolute; left: 2px; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #0A84FF; }
 #events .when { font-weight: 600; margin-right: 14px; }
@@ -456,8 +460,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* lights: Kasa switches under the calendar, a pill each; its dot glows amber while the light is on. */
 /* Pills as wide as their names, side by side, a second row for those that don't fit before the cameras. */
-#lights { position: absolute; left: 78px; top: 618px; width: 730px; display: none; }
+#lights { position: absolute; left: 76px; top: 616px; width: 736px; padding: 16px 6px 2px 20px; border-radius: 30px; box-sizing: border-box; display: none; }
 .no-picks #lights { display: block; }
+#lights:empty { display: none; }
 .light {
   position: relative;
   display: inline-block;

@@ -506,8 +506,8 @@
   }
 
   /**
-   * At the top left: the weather now (its symbol and temperature, the condition and today's high and low), then the next
-   * 5 hours, or the next 5 days with Home Settings → Forecast.
+   * At the top, in a glass card: the weather now (its symbol and temperature, the condition and today's high and low),
+   * then the next 6 hours, or the next 5 days with Home Settings → Forecast.
    */
   function renderTopWeather() {
     var box = $('wxtop');
@@ -525,7 +525,7 @@
     if (!list || !list.length) return;
     el('div', 'split', box);
     var hours = el('div', 'hrs', box);
-    for (var h = 0; h < list.length && h < 5; h++) {
+    for (var h = 0; h < list.length && h < (days ? 5 : 6); h++) {
       var x = list[h], xName = Data.symbol(x.code, days || x.day), cell = el('div', 'hr ' + xName, hours);
       el('div', 't', cell, days ? Data.weekday(x.at) : Data.hour(x.at));
       sym(xName, cell);

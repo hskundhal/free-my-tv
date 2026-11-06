@@ -317,8 +317,9 @@ var TV = (function () {
       }
     }
     function failed() { if (done) done(false); }
-    // A native id: DIAL first (launch doesn't open those on Tizen 2.3), and launch where DIAL doesn't answer.
-    if (dial && NATIVE.test(id)) {
+    // A native id (launch doesn't open those on Tizen 2.3) or Netflix (launched, it stays a black screen on a 2017
+    // MU6300, Tizen 3: it wants the start its DIAL server gives it): DIAL first, and launch where DIAL doesn't answer.
+    if (dial && (NATIVE.test(id) || dial === 'Netflix')) {
       dialLaunch(dial, function (ok) { if (ok) { if (done) done(true); } else launch(failed); });
       return;
     }
