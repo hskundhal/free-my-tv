@@ -17,7 +17,7 @@ GENERIC = {'tmdbKey': '', 'tmdbRegion': '', 'latitude': '', 'longitude': '', 'ci
            'currency': '', 'temperature': 'auto', 'theme': 'auto', 'showCrypto': True, 'hideAnimation': False, 'hideApps': [],
            'shelfApps': [], 'drawerFirst': False, 'cameras': [], 'cameraUser': '', 'cameraPassword': '', 'picks': True,
            'screensaver': True, 'drawerInputs': True, 'calendars': [], 'inputNames': {},
-           'background': '', 'kasaUser': '', 'kasaPassword': '', 'lights': [], 'weatherModel': ''}
+           'background': '', 'kasaUser': '', 'kasaPassword': '', 'goveeKey': '', 'lights': [], 'weatherModel': ''}
 
 
 def config_from_args(args):
@@ -79,6 +79,7 @@ def read_config(path):
         'background': values.get('background', '').lower(),
         'kasaUser': values.get('kasa_user', ''),
         'kasaPassword': values.get('kasa_password', ''),
+        'goveeKey': values.get('govee_key', ''),
         'lights': [s.strip() for s in values.get('lights', '').split(',') if s.strip()],
         'weatherModel': values.get('weather_model', ''),
     }

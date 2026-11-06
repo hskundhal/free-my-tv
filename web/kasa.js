@@ -2,12 +2,15 @@
  * Kasa lights on the home screen (kasa_user, kasa_password and lights in config.properties), through TP-Link's cloud,
  * the way the Kasa app reaches them from anywhere: a TV's web app can't speak their own protocol (TCP 9999), and the
  * lights may sit behind another router. Signs in once (the token is kept), finds the named lights, reads them every
- * 30 s, and switches one with set_relay_state (HS200 switches, HS220 dimmers and HS103 plugs alike). ES5.
+ * 30 s, and switches one with set_relay_state (HS200 switches, HS220 dimmers and HS103 plugs alike). Lights named
+ * "govee:<their name in the Govee Home app>" go through Govee's cloud instead, with the account's API key (govee_key).
+ * ES5.
  */
 var Kasa = (function () {
   'use strict';
 
   var CLOUD = 'https://wap.tplinkcloud.com', KEY = 'fmtv.kasa', EVERY = 30000, OFFLINE = -20571;
+  var GOVEE = 'https://openapi.api.govee.com/router/api/v1';
   var config = window.CONFIG || {}, lights = [], listeners = [], token = '', uuid = '';
   try {
     var kept = JSON.parse(localStorage.getItem(KEY)) || {};
@@ -25,11 +28,13 @@ var Kasa = (function () {
     try { localStorage.setItem(KEY, JSON.stringify({token: token, uuid: uuid})); } catch (e) {}
   }
 
-  // "Living room light" shows as "Living room", "Tv light=TV plug" as "TV plug". on: true, false, or null while
-  // unknown (not read yet, offline).
+  // "Living room light" shows as "Living room", "Tv light=TV plug" as "TV plug", "govee:TV plug" as "TV plug" (a
+  // Govee one). on: true, false, or null while unknown (not read yet, offline).
   (config.lights || []).forEach(function (entry) {
-    var parts = entry.split('='), name = parts[0].trim(), label = (parts[1] || '').trim() || name.replace(/\s+light$/i, '');
-    lights.push({name: name, label: label, id: '', url: '', on: null, busy: false});
+    var parts = entry.split('='), name = parts[0].trim(), govee = /^govee:/i.test(name);
+    if (govee) name = name.slice(6).trim();
+    var label = (parts[1] || '').trim() || name.replace(/\s+light$/i, '');
+    lights.push({name: name, label: label, govee: govee, id: '', url: '', sku: '', on: null, busy: false});
   });
 
   function post(url, body, done) {
@@ -55,7 +60,7 @@ var Kasa = (function () {
       }
       var list = r.result.deviceList || [];
       for (var i = 0; i < lights.length; i++) {
-        for (var j = 0; j < list.length; j++) {
+        for (var j = 0; !lights[i].govee && j < list.length; j++) {
           if ((list[j].alias || '').toLowerCase() !== lights[i].name.toLowerCase()) continue;
           lights[i].id = list[j].deviceId;
           lights[i].url = list[j].appServerUrl;
@@ -95,7 +100,71 @@ var Kasa = (function () {
     });
   }
 
+  // MARK: Govee
+
+  /** One call to Govee's cloud: a GET without a body, else a POST; done(its answer when it says success, or null). */
+  function govee(path, body, done) {
+    var x = new XMLHttpRequest();
+    x.open(body ? 'POST' : 'GET', GOVEE + path, true);
+    x.setRequestHeader('Govee-API-Key', config.goveeKey || '');
+    if (body) x.setRequestHeader('Content-Type', 'application/json');
+    x.timeout = 15000;
+    x.onloadend = function () {
+      var r = null;
+      try { r = JSON.parse(x.responseText); } catch (e) {}
+      done(r && r.code === 200 ? r : null);
+    };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+
+  /** The Govee lights' devices and models, from the account's devices, by their names in the Govee Home app. */
+  function goveeFind(done) {
+    govee('/user/devices', null, function (r) {
+      var list = (r && r.data) || [];
+      for (var i = 0; i < lights.length; i++) {
+        for (var j = 0; lights[i].govee && j < list.length; j++) {
+          if ((list[j].deviceName || '').toLowerCase() !== lights[i].name.toLowerCase()) continue;
+          lights[i].id = list[j].device;
+          lights[i].sku = list[j].sku;
+        }
+      }
+      done();
+    });
+  }
+
+  function goveeAsk(light) {
+    return {requestId: Date.now() + '-' + Math.floor(Math.random() * 1e6), payload: {sku: light.sku, device: light.id}};
+  }
+
+  /** A Govee light's state; null while Govee calls it offline (its state is then an old one) or can't be found. */
+  function goveeRead(light, done, again) {
+    if (!light.id) {
+      if (again) { light.on = null; done(); return; }
+      goveeFind(function () { goveeRead(light, done, true); });
+      return;
+    }
+    govee('/device/state', goveeAsk(light), function (r) {
+      var caps = (r && r.payload && r.payload.capabilities) || [], online = !!r, power = NaN;
+      for (var i = 0; i < caps.length; i++) {
+        var value = caps[i].state ? caps[i].state.value : null;
+        if (caps[i].instance === 'online') online = online && value !== false;
+        if (caps[i].instance === 'powerSwitch') power = Number(value);
+      }
+      light.on = online && (power === 0 || power === 1) ? power === 1 : null;
+      done();
+    });
+  }
+
+  function goveeSwitch(light, done) {
+    var ask = goveeAsk(light);
+    ask.payload.capability = {type: 'devices.capabilities.on_off', instance: 'powerSwitch', value: light.on ? 1 : 0};
+    govee('/device/control', ask, function () { done(); });
+  }
+
+  // MARK: Both
+
   function read(light, done) {
+    if (light.govee) { goveeRead(light, done); return; }
     pass(light, {system: {get_sysinfo: {}}}, function (data) {
       var info = data && data.system && data.system.get_sysinfo;
       light.on = info ? info.relay_state === 1 : null;
@@ -123,15 +192,18 @@ var Kasa = (function () {
     light.busy = true;
     light.on = !light.on;
     changed();
-    pass(light, {system: {set_relay_state: {state: light.on ? 1 : 0}}}, function () {
+    function back() {
       read(light, function () {
         light.busy = false;
         changed();
       });
-    });
+    }
+    // Govee answers the switch before its state has it: read back a moment later.
+    if (light.govee) goveeSwitch(light, function () { setTimeout(back, 1500); });
+    else pass(light, {system: {set_relay_state: {state: light.on ? 1 : 0}}}, back);
   }
 
-  if (lights.length && config.kasaUser && config.kasaPassword) {
+  if (lights.length && (config.kasaUser && config.kasaPassword || config.goveeKey)) {
     refresh();
     setInterval(refresh, EVERY);
   }
