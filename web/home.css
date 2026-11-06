@@ -258,8 +258,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .round.last .tip { left: auto; right: -10px; margin-left: 0; text-align: right; }
 .round.focus .tip { opacity: 1; }
-/* Without the picks, level with the weather card's top: the focused one's name then clears the cameras. */
-.no-picks .round { top: 40px; }
+/* Without the picks, none: the drawer has Settings, the shelf can have the inputs. */
+.no-picks #buttons { display: none; }
 .night .round {
   background: -webkit-linear-gradient(top, rgba(40, 40, 44, 0.8), rgba(17, 17, 19, 0.62));
   background: linear-gradient(rgba(40, 40, 44, 0.8), rgba(17, 17, 19, 0.62));
@@ -370,12 +370,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night .card .name { color: #F5F5F7; }
 .night .card .meta { color: rgba(245, 245, 247, 0.62); }
 
-/* Without a TMDB key (or picks yet): the date and the time instead of the cards, between the weather and the calendar.
+/* Without a TMDB key (or picks yet): the date and the time instead of the cards, centred at the top of the left column.
    Regular, as the variable font drew it on older TVs, kept now that each weight has its own file. */
 #clock {
   position: absolute;
-  left: 76px;
-  top: 348px;
+  left: 80px;
+  top: 88px;
+  width: 728px;
+  text-align: center;
   font-size: 176px;
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -384,11 +386,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: none;
 }
 #clock .date { display: block; font-size: 40px; font-weight: 400; letter-spacing: 0; margin-top: 18px; color: #6E6E73; }
-/* Two columns, their top and bottom edges level: the weather card, the clock and the calendar card on the left; the
-   cameras with the lights under them on the right, the round buttons above. */
-/* The weather card, as the drawer's were: its symbol and temperature, the condition and today's high and low on the
-   right, the next hours along the bottom, each its time, symbol and temperature. Its own size and line heights. */
-#wxtop { position: absolute; left: 80px; top: 40px; width: 776px; height: 232px; border-radius: 30px; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
+/* Two columns, centred in the room above the shelf, their top and bottom edges level: the clock, the calendar card and
+   the weather card on the left; the cameras with the lights under them on the right. */
+/* The weather card, as the drawer's were, at the bottom of the left column: its symbol and temperature, the condition
+   and today's high and low on the right, the next hours along the bottom, each its time, symbol and temperature. Its
+   own size and line heights. */
+#wxtop { position: absolute; left: 80px; top: 516px; width: 728px; height: 232px; border-radius: 30px; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
 .no-picks #wxtop { display: block; }
 #wxtop:empty { display: none; }
 #wxtop .now { position: absolute; left: 28px; top: 18px; height: 76px; line-height: 76px; }
@@ -448,20 +451,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #wxtop .range, .night #wxtop .hr .t { color: rgba(245, 245, 247, 0.62); }
 
 /* calendar_urls: the next two events under the clock's date, smaller than it: a dot, when, and the title. */
-/* In a glass card as the weather's, at the bottom of the left column: its bottom edge level with the lights'. */
-#events { position: absolute; left: 80px; top: 678px; width: 776px; height: 124px; padding: 18px 24px; border-radius: 30px; box-sizing: border-box; display: none; }
+/* In a glass card as the weather's, under the clock. */
+#events { position: absolute; left: 80px; top: 361px; width: 728px; height: 124px; padding: 18px 16px 18px 22px; border-radius: 30px; box-sizing: border-box; display: none; }
 .no-picks #events { display: block; }
 #events:empty { display: none; }
-#events .ev { position: relative; padding-left: 28px; font-size: 28px; font-weight: 500; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1D1D1F; }
+#events .ev { position: relative; padding-left: 28px; font-size: 27px; font-weight: 500; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1D1D1F; }
 #events .ev::before { content: ''; position: absolute; left: 2px; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #0A84FF; }
 #events .when { font-weight: 600; margin-right: 14px; }
 #events .title { color: #6E6E73; }
 .night #events .ev { color: #F5F5F7; }
 .night #events .title { color: rgba(245, 245, 247, 0.72); }
+/* The home screen's cards: lighter than the drawer's glass, so the sky shows through. Colors only (no blur): nothing
+   more for the TV to keep in memory. */
+#wxtop.glass, #events.glass { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.night #wxtop.glass, .night #events.glass { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
 
 /* lights: Kasa switches in a row under the cameras, a pill each; its dot glows amber while the light is on. */
 /* Pills as wide as their names, spread across the cameras' width (spreadLights). */
-#lights { position: absolute; left: 880px; top: 738px; width: 960px; height: 64px; white-space: nowrap; display: none; }
+#lights { position: absolute; left: 832px; top: 684px; width: 1008px; height: 64px; white-space: nowrap; display: none; }
 .no-picks #lights { display: block; }
 .light {
   position: relative;
@@ -495,12 +502,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* MARK: - Cameras: a 2×2 grid of their snapshots right of the clock (as the clock, only without picks), one full screen */
 
-#cams { position: absolute; left: 880px; top: 170px; width: 960px; height: 548px; display: none; }
+#cams { position: absolute; left: 832px; top: 88px; width: 1008px; height: 576px; display: none; }
 .no-picks #cams { display: block; }
 .cam {
   position: absolute;
-  width: 470px;
-  height: 264px;
+  width: 494px;
+  height: 278px;
   border-radius: 18px;
   overflow: hidden;
   background: #1C1C1E;

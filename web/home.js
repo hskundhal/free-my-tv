@@ -430,7 +430,8 @@
     setClass(body, 'no-picks', !list.length);
     if (list.length && (st.zone === Z.CAMS || st.zone === Z.LIGHTS)) st.zone = Z.SHELF;   // the picks take their place
     setClass(body, 'no-key', !picksShown());   // as on Android: no title or tabs that could never show anything
-    if (!picksShown() && st.zone === Z.TOP && st.top < 3) st.top = 3;
+    // Without picks the round buttons hide (home.css), and without a key the tabs too: the focus goes where it can.
+    if (st.zone === Z.TOP && !list.length) { if (picksShown()) st.top = st.tab; else st.zone = Z.SHELF; }
     var same = list.length === cards.length;
     for (var i = 0; same && i < list.length; i++) same = list[i].id === cards[i].id && list[i].backdrop === cards[i].backdrop && list[i].meta === cards[i].meta;
     if (same && holder.children.length === list.length) return;
@@ -1374,7 +1375,7 @@
             st.zone = Z.LIGHTS;
             st.light = nearest($('lights').children, centerX(tiles[st.shelf]));
           } else if (camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(tiles[st.shelf])); }
-          else { st.zone = Z.TOP; st.top = picksShown() ? st.tab : 3; }
+          else if (picksShown()) { st.zone = Z.TOP; st.top = st.tab; }
         }
         break;
       case Z.CARDS:
@@ -1384,7 +1385,7 @@
         break;
       case Z.TOP:
         if (dx) {
-          st.top = Math.max(picksShown() ? 0 : 3, Math.min(5, st.top + dx));   // without the picks the tabs can't hold focus
+          st.top = Math.max(picksShown() ? 0 : 3, Math.min(cards.length ? 5 : 2, st.top + dx));   // tabs only with a key, buttons only with picks
           if (st.top < 3) selectTab(st.top);   // as on Apple TV: focusing a tab selects it
         } else if (dy > 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = Math.min(cards.length - 1, st.top < 3 ? 0 : cards.length - 1); }
@@ -1398,7 +1399,7 @@
           if (st.cam + dx >= 0 && st.cam + dx < camTiles.length && Math.floor((st.cam + dx) / 2) === camRow) st.cam += dx;
         } else if (dy < 0) {
           if (camRow > 0) st.cam -= 2;
-          else { st.zone = Z.TOP; st.top = 3 + nearest($('buttons').children, centerX(camTiles[st.cam])); }
+          else if (picksShown()) { st.zone = Z.TOP; st.top = st.tab; }
         } else if (dy > 0) {
           if (camRow < camLast) st.cam = Math.min(camTiles.length - 1, st.cam + 2);
           else if (lightsShown()) { st.zone = Z.LIGHTS; st.light = nearest($('lights').children, centerX(camTiles[st.cam])); }
@@ -1413,7 +1414,7 @@
         if (dx) {
           if (st.light + dx >= 0 && st.light + dx < pills.length) st.light += dx;
         } else if (dy < 0 && camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(pills[st.light])); }
-        else if (dy < 0) { st.zone = Z.TOP; st.top = picksShown() ? st.tab : 3; }
+        else if (dy < 0 && picksShown()) { st.zone = Z.TOP; st.top = st.tab; }
         else if (dy > 0 && shelf.length) { st.zone = Z.SHELF; st.shelf = nearest(tiles, centerX(pills[st.light])); }
         break;
       case Z.DRAWER:
@@ -1512,7 +1513,7 @@
    * Snapshots, not video: the TV's player doesn't open these cameras' RTSP streams.
    */
   var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 2000, CAM_WAIT = 8000, camSeq = 0;
-  var CAM_W = 470, CAM_H = 264, CAM_GAP = 20;   // home.css: #cams and .cam
+  var CAM_W = 494, CAM_H = 278, CAM_GAP = 20;   // home.css: #cams and .cam
 
   function camURL(cam) {
     return 'http://' + cam.host + '/tmpfs/auto.jpg?usr=' + encodeURIComponent(CONFIG.cameraUser || '') +
