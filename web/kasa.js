@@ -168,6 +168,11 @@ var Kasa = (function () {
     pass(light, {system: {get_sysinfo: {}}}, function (data) {
       var info = data && data.system && data.system.get_sysinfo;
       light.on = info ? info.relay_state === 1 : null;
+      // Dimmers (HS220) tell their brightness, 1 to 100, kept while they're off.
+      if (info && typeof info.brightness === 'number') {
+        light.dimmable = true;
+        light.level = info.brightness;
+      }
       done();
     });
   }
@@ -203,10 +208,34 @@ var Kasa = (function () {
     else pass(light, {system: {set_relay_state: {state: light.on ? 1 : 0}}}, back);
   }
 
+  /**
+   * Sets dimmer i to `level` (1 to 100) and on: shown at once, sent when the presses stop (0.4 s, so a held arrow sends
+   * one level, not ten), then read back. A level asked for meanwhile wins over what the read says.
+   */
+  function dim(i, level) {
+    var light = lights[i];
+    if (!light || !light.dimmable) return;
+    var seq = light.dimSeq = (light.dimSeq || 0) + 1;
+    light.level = light.wanted = level;
+    light.on = true;
+    light.busy = true;
+    changed();
+    clearTimeout(light.dimTimer);
+    light.dimTimer = setTimeout(function () {
+      pass(light, {system: {set_relay_state: {state: 1}}, 'smartlife.iot.dimmer': {set_brightness: {brightness: level}}}, function () {
+        read(light, function () {
+          if (seq !== light.dimSeq) { light.level = light.wanted; light.on = true; return; }   // a newer one is on its way
+          light.busy = false;
+          changed();
+        });
+      });
+    }, 400);
+  }
+
   if (lights.length && (config.kasaUser && config.kasaPassword || config.goveeKey)) {
     refresh();
     setInterval(refresh, EVERY);
   }
 
-  return {lights: lights, toggle: toggle, refresh: refresh, onChange: function (fn) { listeners.push(fn); }};
+  return {lights: lights, toggle: toggle, dim: dim, refresh: refresh, onChange: function (fn) { listeners.push(fn); }};
 })();

@@ -500,6 +500,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   margin-right: 14px;
   padding: 0 24px;
   box-sizing: border-box;
+  overflow: hidden;   /* the dimmers' amber keeps to the pill */
   border-radius: 32px;
   text-align: center;
   background: rgba(0, 0, 0, 0.06);
@@ -514,6 +515,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .light .dot { position: relative; display: inline-block; vertical-align: middle; margin: -4px 12px 0 0; width: 18px; height: 18px; border-radius: 9px; background: rgba(0, 0, 0, 0.2); -webkit-transition: background-color 0.3s, box-shadow 0.3s; transition: background-color 0.3s, box-shadow 0.3s; }
 .light.on { background: rgba(255, 196, 77, 0.24); }
+/* Dimmers: the amber fills the pill as far as the brightness goes; held OK rings it in amber with the level, and ← →
+   change it (home.js: lightKey). */
+.light .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255, 196, 77, 0.3); }
+.light .label, .light .pct { position: relative; }
+.light .pct { display: none; margin-left: 10px; color: #FFC44D; }
+.light.dimming .pct { display: inline; }
+.light.dimmable.on { background: rgba(0, 0, 0, 0.06); }
 .light.on .dot { background: #FFC44D; box-shadow: 0 0 14px rgba(255, 196, 77, 0.9); }
 .light.unknown { opacity: 0.45; }
 .light.busy .dot { opacity: 0.6; }
@@ -523,6 +531,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night .light.on { background: rgba(255, 196, 77, 0.22); }
 .night .light.on .dot { background: #FFC44D; }
 .night .light.focus { box-shadow: 0 0 0 4px #FFF, 0 18px 40px rgba(0, 0, 0, 0.5); }
+.night .light.dimmable.on { background: rgba(255, 255, 255, 0.1); }
+.light.dimming.focus, .night .light.dimming.focus { box-shadow: 0 0 0 4px #FFC44D, 0 18px 40px rgba(0, 0, 0, 0.5); }
 
 /* MARK: - Cameras: a 2×2 grid of their snapshots right of the clock (as the clock, only without picks), one full screen */
 

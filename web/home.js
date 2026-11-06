@@ -560,8 +560,10 @@
     var holder = $('lights');
     for (var i = 0; i < Kasa.lights.length; i++) {
       var pill = el('div', 'light', holder);
+      el('span', 'fill', pill);
       el('span', 'dot', pill);
       el('span', 'label', pill, Kasa.lights[i].label);
+      el('span', 'pct', pill);
       hover(pill, Z.LIGHTS, i);
     }
     updateLights();
@@ -570,12 +572,49 @@
   function updateLights() {
     var pills = $('lights').children;
     for (var i = 0; i < pills.length; i++) {
-      setClass(pills[i], 'on', Kasa.lights[i].on === true);
-      setClass(pills[i], 'unknown', Kasa.lights[i].on === null);   // not read yet, or out of reach
-      setClass(pills[i], 'busy', Kasa.lights[i].busy);
+      var light = Kasa.lights[i], lit = light.on === true;
+      setClass(pills[i], 'on', lit);
+      setClass(pills[i], 'unknown', light.on === null);   // not read yet, or out of reach
+      setClass(pills[i], 'busy', light.busy);
+      setClass(pills[i], 'dimmable', !!light.dimmable);
+      setClass(pills[i], 'dimming', dimming && st.zone === Z.LIGHTS && st.light === i);
+      pills[i].firstChild.style.width = (light.dimmable && lit ? light.level : 0) + '%';   // the amber, as far as it's bright
+      pills[i].lastChild.textContent = light.dimmable ? light.level + '%' : '';
     }
     spreadLights();   // again once the font has come, and as the dots change
   }
+
+  // MARK: - Brightness: OK held on a dimmer's pill, then ← → in 10% steps; OK or Back ends it
+
+  var dimming = false, holdTimer = 0;
+
+  function onDimmer() { var l = st.zone === Z.LIGHTS && Kasa.lights[st.light]; return !!(l && l.dimmable); }
+
+  /** The keys while a dimmer has the focus (OK waits to see if it's held) or is being dimmed; true: handled here. */
+  function lightKey(e, k) {
+    if (dimming && !onDimmer()) dimming = false;
+    if (dimming) {
+      if (k === TV.keys.left || k === TV.keys.right) {
+        var light = Kasa.lights[st.light], step = k === TV.keys.right ? 10 : -10;
+        Kasa.dim(st.light, Math.max(10, Math.min(100, Math.round((light.level || 0) / 10) * 10 + step)));
+        return true;
+      }
+      dimming = false;   // anything else ends it: OK and Back there, ↑ ↓ moving on as usual
+      updateLights();
+      return k === TV.keys.ok || k === TV.keys.back || k === 27 || k === 8;
+    }
+    if (k !== TV.keys.ok || !onDimmer()) return false;
+    if (!holdTimer) holdTimer = setTimeout(function () { holdTimer = 0; dimming = true; updateLights(); }, 500);
+    return true;   // a held OK repeats: the timer decides
+  }
+
+  // Let go before the half second: OK switches the dimmer, as on the other lights.
+  document.addEventListener('keyup', function (e) {
+    if (e.keyCode !== TV.keys.ok || !holdTimer) return;
+    clearTimeout(holdTimer);
+    holdTimer = 0;
+    if (onDimmer()) Kasa.toggle(st.light);
+  });
 
   Kasa.onChange(updateLights);
 
@@ -1925,6 +1964,7 @@
     var k = e.keyCode;
     if (poke(k === TV.keys.ok)) { e.preventDefault(); return; }   // the first press only wakes the screen (or OK watches)
     if (typing(k)) return;
+    if (lightKey(e, k)) { e.preventDefault(); return; }
     if (k === TV.keys.left) move(-1, 0);
     else if (k === TV.keys.right) move(1, 0);
     else if (k === TV.keys.up) move(0, -1);
