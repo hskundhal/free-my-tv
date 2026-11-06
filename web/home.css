@@ -373,7 +373,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #clock {
   position: absolute;
   left: 76px;
-  top: 300px;
+  top: 214px;
   font-size: 176px;
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -382,13 +382,21 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: none;
 }
 #clock .date { display: block; font-size: 40px; font-weight: 400; letter-spacing: 0; margin-top: 18px; color: #6E6E73; }
-/* The weather beside the time: as the drawer's card has it, its symbol and temperature, the condition and city below. */
-/* Its own size and line height: inherited, the clock's 176px lines would push the condition onto the temperature. */
-#clock .wx { display: inline-block; vertical-align: top; margin: 16px 0 0 72px; font-size: 32px; line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
-#clock .wx:empty { display: none; }
-#clock .wx .now { height: 100px; line-height: 100px; }
-#clock .wx .icon { position: relative; display: inline-block; width: 64px; height: 64px; vertical-align: 14px; margin-right: 20px; }
-#clock .wx .icon .sym { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+/* The weather at the top left, level with the buttons: its symbol and temperature, the condition and today's high and
+   low beside them, then the next hours, each its time, symbol and temperature. Its own size and line heights. */
+#wxtop { position: absolute; left: 76px; top: 46px; height: 112px; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
+.no-picks #wxtop { display: block; }
+#wxtop:empty { display: none; }
+#wxtop .now, #wxtop .about, #wxtop .split, #wxtop .hrs { display: inline-block; vertical-align: top; }
+#wxtop .now { height: 112px; line-height: 112px; }
+#wxtop .icon { position: relative; display: inline-block; width: 64px; height: 64px; vertical-align: -4px; margin-right: 18px; }
+#wxtop .icon .sym { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+#wxtop .temp { font-size: 84px; font-weight: 400; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#wxtop .about { margin-left: 26px; padding-top: 20px; }
+/* A long condition ends in "…". */
+#wxtop .cond { max-width: 320px; overflow: hidden; text-overflow: ellipsis; font-size: 32px; font-weight: 500; line-height: 40px; }
+#wxtop .range { margin-top: 4px; font-size: 26px; font-weight: 500; line-height: 32px; color: #6E6E73; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+#wxtop .split { width: 2px; height: 84px; margin: 14px 40px 0 44px; background: rgba(0, 0, 0, 0.1); }
 /* The weather icon, alive: the sun turns, the moon glows, clouds and fog drift, rain and snow fall, lightning flickers.
    Only transform and opacity animate (older TVs), prefixed too (webOS 3's Chrome 38). */
 @-webkit-keyframes wx-turn { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
@@ -401,49 +409,43 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @keyframes wx-flash { 0%, 86%, 90%, 94%, 100% { opacity: 1; } 88%, 92% { opacity: 0.2; } }
 @-webkit-keyframes wx-fall { 0% { -webkit-transform: translateY(0); opacity: 0; } 25% { opacity: 0.9; } 100% { -webkit-transform: translateY(24px); opacity: 0; } }
 @keyframes wx-fall { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translateY(24px); opacity: 0; } }
-#clock .wx .sunny .sym { -webkit-animation: wx-turn 30s linear infinite; animation: wx-turn 30s linear infinite; }
-#clock .wx .clear_night .sym { -webkit-animation: wx-glow 4s ease-in-out infinite; animation: wx-glow 4s ease-in-out infinite; }
-#clock .wx .cloud .sym, #clock .wx .partly_cloudy_day .sym, #clock .wx .partly_cloudy_night .sym, #clock .wx .foggy .sym, #clock .wx .rainy .sym {
+#wxtop .sunny .sym { -webkit-animation: wx-turn 30s linear infinite; animation: wx-turn 30s linear infinite; }
+#wxtop .clear_night .sym { -webkit-animation: wx-glow 4s ease-in-out infinite; animation: wx-glow 4s ease-in-out infinite; }
+#wxtop .cloud .sym, #wxtop .partly_cloudy_day .sym, #wxtop .partly_cloudy_night .sym, #wxtop .foggy .sym, #wxtop .rainy .sym {
   -webkit-animation: wx-drift 7s ease-in-out infinite;
   animation: wx-drift 7s ease-in-out infinite;
 }
-#clock .wx .snowflake .sym { -webkit-animation: wx-turn 12s linear infinite; animation: wx-turn 12s linear infinite; }
-#clock .wx .thunderstorm .sym { -webkit-animation: wx-flash 5s linear infinite; animation: wx-flash 5s linear infinite; }
-#clock .wx .fall { position: absolute; top: 50px; width: 3px; height: 11px; border-radius: 2px; background: currentColor; opacity: 0; -webkit-animation: wx-fall 1.2s linear infinite; animation: wx-fall 1.2s linear infinite; }
-#clock .wx .fall:nth-child(2) { left: 20px; }
-#clock .wx .fall:nth-child(3) { left: 31px; -webkit-animation-delay: 0.4s; animation-delay: 0.4s; }
-#clock .wx .fall:nth-child(4) { left: 42px; -webkit-animation-delay: 0.8s; animation-delay: 0.8s; }
-#clock .wx .snowflake .fall { width: 6px; height: 6px; border-radius: 3px; -webkit-animation-duration: 2.6s; animation-duration: 2.6s; }
+#wxtop .snowflake .sym { -webkit-animation: wx-turn 12s linear infinite; animation: wx-turn 12s linear infinite; }
+#wxtop .thunderstorm .sym { -webkit-animation: wx-flash 5s linear infinite; animation: wx-flash 5s linear infinite; }
+#wxtop .fall { position: absolute; top: 50px; width: 3px; height: 11px; border-radius: 2px; background: currentColor; opacity: 0; -webkit-animation: wx-fall 1.2s linear infinite; animation: wx-fall 1.2s linear infinite; }
+#wxtop .fall:nth-child(2) { left: 20px; }
+#wxtop .fall:nth-child(3) { left: 31px; -webkit-animation-delay: 0.4s; animation-delay: 0.4s; }
+#wxtop .fall:nth-child(4) { left: 42px; -webkit-animation-delay: 0.8s; animation-delay: 0.8s; }
+#wxtop .snowflake .fall { width: 6px; height: 6px; border-radius: 3px; -webkit-animation-duration: 2.6s; animation-duration: 2.6s; }
 /* The icon in the weather's colors: a symbol is a mask, so a gradient colors its parts (a sun's gold into a cloud's
    gray, a cloud over blue rain or a yellow bolt). */
-#clock .wx .sunny .sym { background: -webkit-linear-gradient(top, #FFE27A, #FFB300); background: linear-gradient(#FFE27A, #FFB300); }
-#clock .wx .clear_night .sym { background: -webkit-linear-gradient(top, #FFF4D2, #E6D7A3); background: linear-gradient(#FFF4D2, #E6D7A3); }
-#clock .wx .partly_cloudy_day .sym { background: -webkit-linear-gradient(top left, #FFC93C 32%, #EEF3F7 52%); background: linear-gradient(to bottom right, #FFC93C 32%, #EEF3F7 52%); }
-#clock .wx .partly_cloudy_night .sym { background: -webkit-linear-gradient(top left, #FFF1C4 32%, #D3DCE4 52%); background: linear-gradient(to bottom right, #FFF1C4 32%, #D3DCE4 52%); }
-#clock .wx .cloud .sym { background: -webkit-linear-gradient(top, #F5F8FA, #C3CDD6); background: linear-gradient(#F5F8FA, #C3CDD6); }
-#clock .wx .foggy .sym { background: -webkit-linear-gradient(top, #E3E8EC, #A9B4BE); background: linear-gradient(#E3E8EC, #A9B4BE); }
-#clock .wx .rainy .sym { background: -webkit-linear-gradient(top, #EEF3F7 58%, #5AB4FF 60%); background: linear-gradient(#EEF3F7 58%, #5AB4FF 60%); }
-#clock .wx .snowflake .sym { background: -webkit-linear-gradient(top, #FFFFFF, #A8D8FF); background: linear-gradient(#FFFFFF, #A8D8FF); }
-#clock .wx .thunderstorm .sym { background: -webkit-linear-gradient(top, #D9D2F0 56%, #FFD43B 58%); background: linear-gradient(#D9D2F0 56%, #FFD43B 58%); }
-#clock .wx .rainy .fall, #clock .wx .thunderstorm .fall { background: #5AB4FF; }
-#clock .wx .snowflake .fall { background: #FFF; }
-/* The next 6 hours at the end of the row: small icons in the weather's colors, still, the hour faint under each. */
-#clock .wx .hrs { display: inline-block; vertical-align: top; margin-left: 24px; padding-top: 10px; font-size: 13px; line-height: 16px; }
-#clock .wx .hr { display: inline-block; width: 27px; text-align: center; vertical-align: top; }
-#clock .wx .hr .sym { display: block; width: 22px; height: 22px; margin: 0 auto 5px; -webkit-animation: none; animation: none; }
-#clock .wx .hr i { display: block; font-style: normal; font-weight: 500; color: #6E6E73; }
-.night #clock .wx .hr i { color: rgba(245, 245, 247, 0.55); }
-/* Today's high and low under the hours. */
-/* As the calendar's events: 28px, the titles' gray. */
-#clock .wx .hrs .range { margin-top: 6px; padding-left: 4px; font-size: 28px; font-weight: 500; line-height: 34px; color: #6E6E73; }
-.night #clock .wx .hrs .range { color: rgba(245, 245, 247, 0.72); }
-#clock .wx .temp { font-size: 100px; font-weight: 400; line-height: 100px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-/* At most up to the cameras' grid: a long condition ends in "…". */
-#clock .wx .cond { max-width: 420px; overflow: hidden; text-overflow: ellipsis; margin-top: 12px; font-size: 32px; font-weight: 400; line-height: 1.2; color: #6E6E73; }
-.night #clock .wx .cond { color: rgba(245, 245, 247, 0.62); }
+#wxtop .sunny .sym { background: -webkit-linear-gradient(top, #FFE27A, #FFB300); background: linear-gradient(#FFE27A, #FFB300); }
+#wxtop .clear_night .sym { background: -webkit-linear-gradient(top, #FFF4D2, #E6D7A3); background: linear-gradient(#FFF4D2, #E6D7A3); }
+#wxtop .partly_cloudy_day .sym { background: -webkit-linear-gradient(top left, #FFC93C 32%, #EEF3F7 52%); background: linear-gradient(to bottom right, #FFC93C 32%, #EEF3F7 52%); }
+#wxtop .partly_cloudy_night .sym { background: -webkit-linear-gradient(top left, #FFF1C4 32%, #D3DCE4 52%); background: linear-gradient(to bottom right, #FFF1C4 32%, #D3DCE4 52%); }
+#wxtop .cloud .sym { background: -webkit-linear-gradient(top, #F5F8FA, #C3CDD6); background: linear-gradient(#F5F8FA, #C3CDD6); }
+#wxtop .foggy .sym { background: -webkit-linear-gradient(top, #E3E8EC, #A9B4BE); background: linear-gradient(#E3E8EC, #A9B4BE); }
+#wxtop .rainy .sym { background: -webkit-linear-gradient(top, #EEF3F7 58%, #5AB4FF 60%); background: linear-gradient(#EEF3F7 58%, #5AB4FF 60%); }
+#wxtop .snowflake .sym { background: -webkit-linear-gradient(top, #FFFFFF, #A8D8FF); background: linear-gradient(#FFFFFF, #A8D8FF); }
+#wxtop .thunderstorm .sym { background: -webkit-linear-gradient(top, #D9D2F0 56%, #FFD43B 58%); background: linear-gradient(#D9D2F0 56%, #FFD43B 58%); }
+#wxtop .rainy .fall, #wxtop .thunderstorm .fall { background: #5AB4FF; }
+#wxtop .snowflake .fall { background: #FFF; }
+/* The next hours: still icons in the weather's colors, the time above each and the temperature under it. */
+#wxtop .hr { display: inline-block; width: 84px; padding-top: 4px; text-align: center; vertical-align: top; }
+#wxtop .hr .t { font-size: 22px; font-weight: 500; line-height: 26px; color: #6E6E73; }
+#wxtop .hr .sym { display: block; width: 32px; height: 32px; margin: 8px auto; -webkit-animation: none; animation: none; }
+#wxtop .hr .d { font-size: 26px; font-weight: 500; line-height: 30px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
+.night #wxtop { color: #F5F5F7; }
+.night #wxtop .range, .night #wxtop .hr .t { color: rgba(245, 245, 247, 0.62); }
+.night #wxtop .split { background: rgba(255, 255, 255, 0.16); }
 
 /* calendar_urls: the next two events under the clock's date, smaller than it: a dot, when, and the title. */
-#events { position: absolute; left: 78px; top: 578px; width: 900px; display: none; }
+#events { position: absolute; left: 78px; top: 492px; width: 724px; display: none; }
 .no-picks #events { display: block; }
 #events .ev { position: relative; padding-left: 28px; font-size: 28px; font-weight: 500; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1D1D1F; }
 #events .ev::before { content: ''; position: absolute; left: 2px; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #0A84FF; }
@@ -453,15 +455,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #events .title { color: rgba(245, 245, 247, 0.72); }
 
 /* lights: Kasa switches under the calendar, a pill each; its dot glows amber while the light is on. */
-/* Pills as wide as their names, side by side: five fit before the cameras. */
-#lights { position: absolute; left: 78px; top: 704px; width: 900px; height: 64px; white-space: nowrap; display: none; }
+/* Pills as wide as their names, side by side, a second row for those that don't fit before the cameras. */
+#lights { position: absolute; left: 78px; top: 618px; width: 730px; display: none; }
 .no-picks #lights { display: block; }
 .light {
   position: relative;
   display: inline-block;
   vertical-align: top;
   height: 64px;
-  margin-right: 14px;
+  margin: 0 14px 14px 0;
   padding: 0 24px 0 50px;
   border-radius: 32px;
   background: rgba(0, 0, 0, 0.06);
@@ -488,12 +490,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* MARK: - Cameras: a 2×2 grid of their snapshots right of the clock (as the clock, only without picks), one full screen */
 
-#cams { position: absolute; left: 1000px; top: 300px; width: 840px; height: 482px; display: none; }
+#cams { position: absolute; left: 832px; top: 214px; width: 1008px; height: 576px; display: none; }
 .no-picks #cams { display: block; }
 .cam {
   position: absolute;
-  width: 410px;
-  height: 231px;
+  width: 494px;
+  height: 278px;
   border-radius: 18px;
   overflow: hidden;
   background: #1C1C1E;
@@ -634,23 +636,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night .panel .head { color: rgba(255, 255, 255, 0.7); }
 .night .panel .side { color: rgba(255, 255, 255, 0.6); }
 
-#weather .now { position: absolute; left: 34px; top: 82px; height: 100px; white-space: nowrap; }
-#weather .now .sym { width: 56px; height: 56px; vertical-align: 12px; margin-right: 18px; }
-#weather .now .temp { font-size: 100px; font-weight: 300; line-height: 100px; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-#weather .cond { position: absolute; left: 34px; top: 192px; font-size: 29px; font-weight: 500; white-space: nowrap; }
-#weather .range { position: absolute; left: 34px; top: 236px; font-size: 23px; font-weight: 500; color: #6E6E73; white-space: nowrap; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-#weather .split { position: absolute; left: 391px; top: 34px; bottom: 34px; width: 2px; background: rgba(0, 0, 0, 0.1); }
-#weather .hours { position: absolute; left: 422px; right: 30px; top: 74px; height: 140px; }
-#weather .hour { position: absolute; top: 0; text-align: center; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-#weather .hour .t { font-size: 22px; font-weight: 500; color: #6E6E73; }
-#weather .hour .sym { display: block; width: 30px; height: 30px; margin: 22px auto 18px; }
-#weather .hour .d { font-size: 26px; font-weight: 500; }
-#weather .hour .low { margin-left: 6px; font-size: 22px; color: #6E6E73; }
-#weather .sun { position: absolute; left: 422px; top: 236px; font-size: 23px; font-weight: 500; color: #6E6E73; white-space: nowrap; }
-#weather .sun .sym { width: 22px; height: 22px; vertical-align: -3px; margin-right: 10px; }
-#weather .sun span { margin-right: 36px; }
-.night #weather .range, .night #weather .hour .t, .night #weather .hour .low, .night #weather .sun { color: rgba(255, 255, 255, 0.68); }
-.night #weather .split { background: rgba(255, 255, 255, 0.14); }
 
 #prices .coin { position: absolute; left: 34px; right: 34px; height: 40px; font-size: 29px; font-weight: 500; white-space: nowrap; }
 #prices .coin svg { position: absolute; left: 2px; top: 6px; width: 26px; height: 26px; fill: #6E6E73; }

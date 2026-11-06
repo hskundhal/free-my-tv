@@ -505,42 +505,48 @@
     c.lastChild.textContent = formatDate('format|EEEE, MMMM d', d.getTime());
   }
 
-  /** Beside the time: the weather now, with the condition and city below, from the drawer card's forecast. */
-  function renderClockWeather() {
-    var wx = $('clock').children[1];
-    wx.innerHTML = '';
+  /**
+   * At the top left: the weather now (its symbol and temperature, the condition and today's high and low), then the next
+   * 5 hours, or the next 5 days with Home Settings → Forecast.
+   */
+  function renderTopWeather() {
+    var box = $('wxtop');
+    box.innerHTML = '';
     var w = Prefs.weather() && Data.weather;
     if (!w) return;
-    var now = el('div', 'now', wx), name = Data.symbol(w.code, w.isDay), icon = el('span', 'icon ' + name, now);
+    var now = el('div', 'now', box), name = Data.symbol(w.code, w.isDay), icon = el('span', 'icon ' + name, now);
     sym(name, icon);   // animated by its kind (home.css): the sun turns, clouds drift...
     if (/rainy|thunderstorm|snowflake/.test(name)) for (var d = 0; d < 3; d++) el('i', 'fall', icon);   // ...rain or snow falls
     el('span', 'temp', now, Data.degrees(w.temp));
-    // The next 6 hours at the end of the row: a small icon each, its hour under it.
-    var hours = el('span', 'hrs', now);
-    for (var h = 0; w.hours && h < w.hours.length && h < 6; h++) {
-      var x = w.hours[h], hourName = Data.symbol(x.code, x.day), cell = el('span', 'hr ' + hourName, hours);
-      sym(hourName, cell);
-      el('i', '', cell, (/\d+/.exec(Data.hour(x.at)) || [''])[0]);   // "5 PM" → "5"
+    var about = el('div', 'about', box);
+    el('div', 'cond', about, Data.condition(w.code, w.isDay));
+    el('div', 'range', about, trf('H:{max}', {max: Data.degrees(w.max)}) + '  ' + trf('L:{min}', {min: Data.degrees(w.min)}));
+    var days = Prefs.forecast() === 'days' && w.days && w.days.length > 0, list = days ? w.days : w.hours;
+    if (!list || !list.length) return;
+    el('div', 'split', box);
+    var hours = el('div', 'hrs', box);
+    for (var h = 0; h < list.length && h < 5; h++) {
+      var x = list[h], xName = Data.symbol(x.code, days || x.day), cell = el('div', 'hr ' + xName, hours);
+      el('div', 't', cell, days ? Data.weekday(x.at) : Data.hour(x.at));
+      sym(xName, cell);
+      el('div', 'd', cell, Data.degrees(days ? x.max : x.temp));
     }
-    el('span', '', el('div', 'range', hours), trf('H:{max}', {max: Data.degrees(w.max)}) + ' ' + trf('L:{min}', {min: Data.degrees(w.min)}));
-    el('div', 'cond', wx, Data.condition(w.code, w.isDay) + (Data.city ? ' · ' + Data.city : ''));
-    fitHours();
-  }
-
-  /** As many of the hours as fit before the cameras (or the screen's edge): the time and the temperature change width. */
-  function fitHours() {
-    var box = document.querySelector('#clock .wx .hrs');
-    if (!box || !$('clock').offsetWidth) return;   // not laid out: the picks show, or the weather is off
-    var cells = box.querySelectorAll('.hr'), range = box.querySelector('.range');
-    var limit = (CAMS.length ? $('cams').getBoundingClientRect().left : window.innerWidth) - 12;
-    for (var i = 0; i < cells.length; i++) cells[i].style.display = '';
-    range.style.display = '';
-    // The range's own text (fewer hours wouldn't make it fit), then the hours from the last.
-    if (range.firstChild.getBoundingClientRect().right > limit) range.style.display = 'none';
-    for (var n = cells.length; n > 0 && cells[n - 1].getBoundingClientRect().right > limit; n--) cells[n - 1].style.display = 'none';
   }
 
   // MARK: - Lights: Kasa switches as toggles under the calendar (kasa_user, lights; kasa.js)
+
+  /** The pill nearest st.light's in the row above (dy < 0) or below it, or -1 when it's in the first or last row. */
+  function lightRow(pills, dy) {
+    var y = pills[st.light].offsetTop, row = -1, inRow = [], first = -1;
+    for (var i = 0; i < pills.length; i++) {
+      var t = pills[i].offsetTop;
+      if (dy < 0 ? t < y : t > y) {
+        if (row < 0 || (dy < 0 ? t > row : t < row)) { row = t; inRow = []; first = i; }
+        if (t === row) inRow.push(pills[i]);
+      }
+    }
+    return row < 0 ? -1 : first + nearest(inRow, centerX(pills[st.light]));
+  }
 
   function lightsShown() { return Kasa.lights.length > 0 && !cards.length; }
 
@@ -594,7 +600,6 @@
   function tickClock() {
     renderEvents();   // an event that has ended gives way to the next
     renderClock();
-    fitHours();   // 9:59 → 10:00 is wider
     setTimeout(tickClock, 60000 - Date.now() % 60000 + 50);
   }
 
@@ -604,8 +609,8 @@
 
   function renderShelf() {
     var n = Math.min(shelf.length, SHELF_VISIBLE), gap = 48, pad = 40;
-    // 16:9 tiles, as on Android: never taller than 126, and the glass keeps its bottom edge.
-    var tw = Math.min(126 * 16 / 9, (1760 - Math.max(0, n - 1) * gap) / Math.max(1, n)), th = tw * 9 / 16;
+    // 16:9 tiles, 10% smaller than Android's: never taller than 113, and the glass keeps its bottom edge.
+    var tw = Math.min(113 * 16 / 9, (1760 - Math.max(0, n - 1) * gap) / Math.max(1, n)), th = tw * 9 / 16;
     var width = n * tw + Math.max(0, n - 1) * gap, left = (1920 - width) / 2;
     var platter = $('platter');
     platter.style.display = n ? '' : 'none';
@@ -624,7 +629,7 @@
       t.style.top = (854 + 126 - th) + 'px';
       t.style.width = tw + 'px';
       t.style.height = th + 'px';
-      face(shelf[i], t, wordFit(shelf[i].title, tw, 30));
+      face(shelf[i], t, wordFit(shelf[i].title, tw, 27));
       hover(t, Z.SHELF, i);
     }
     // More apps than fit: a small arrow inside the glass's edge on each side that has more, where no tile reaches
@@ -705,55 +710,16 @@
     var d = $('drawer');
     var old = d.querySelectorAll('.panel');
     for (var o = 0; o < old.length; o++) d.removeChild(old[o]);
-    var wx = Prefs.weather(), coins = Data.activeCoins(), qt = coins.length > 0;
-    var split = 80 + 1760 * 0.585;
-    if (wx) {
-      var w = el('div', 'panel glass', d);
-      w.id = 'weather';
-      w.style.left = '80px';
-      w.style.width = ((qt ? split - 16 : 1840) - 80) + 'px';
-      renderWeather(w);
-    }
-    if (qt) {
+    var coins = Data.activeCoins();
+    if (coins.length) {
       var q = el('div', 'panel glass', d);
       q.id = 'prices';
-      var left = wx ? split + 16 : 80;
-      q.style.left = left + 'px';
-      q.style.width = (1840 - left) + 'px';
+      q.style.left = '80px';
+      q.style.width = '1760px';
       renderPrices(q, coins);
     }
-    // The weather beside the clock follows the same forecast and switches as the card.
-    renderClockWeather();
-  }
-
-  function renderWeather(card) {
-    el('div', 'head', card, Data.city || tr('Weather'));
-    var w = Data.weather;
-    if (!w) {
-      el('div', 'cond', card, tr('No weather data right now.')).style.top = '96px';
-      return;
-    }
-    var now = el('div', 'now', card);
-    sym(Data.symbol(w.code, w.isDay), now);
-    el('span', 'temp', now, Data.degrees(w.temp));
-    el('div', 'cond', card, Data.condition(w.code, w.isDay));
-    el('div', 'range', card, trf('H:{max}', {max: Data.degrees(w.max)}) + '   ' + trf('L:{min}', {min: Data.degrees(w.min)}));
-    el('div', 'split', card);
-    // Home Settings → Forecast: the next 6 hours or the next 5 days (the hours until a forecast has days).
-    var days = Prefs.forecast() === 'days' && w.days && w.days.length > 0, list = days ? w.days : w.hours, n = days ? 5 : 6;
-    var hours = el('div', 'hours', card), width = parseFloat(card.style.width) - 30 - 422, hw = width / n;
-    for (var i = 0; list && i < list.length && i < n; i++) {
-      var h = el('div', 'hour', hours), x = list[i];
-      h.style.left = (hw * i) + 'px';
-      h.style.width = hw + 'px';
-      el('div', 't', h, days ? Data.weekday(x.at) : Data.hour(x.at));
-      sym(Data.symbol(x.code, days || x.day), h);
-      var t = el('div', 'd', h, Data.degrees(days ? x.max : x.temp));
-      if (days) el('span', 'low', t, Data.degrees(x.min));
-    }
-    var sun = el('div', 'sun', card);
-    if (w.sunrise) { var a = el('span', '', sun); sym('sunrise', a); a.appendChild(document.createTextNode(trf('Sunrise {time}', {time: Data.time(w.sunrise)}))); }
-    if (w.sunset) { var b = el('span', '', sun); sym('sunset', b); b.appendChild(document.createTextNode(trf('Sunset {time}', {time: Data.time(w.sunset)}))); }
+    // The weather is at the top of the home screen, not in the drawer: the same switches.
+    renderTopWeather();
   }
 
   function renderPrices(card, coins) {
@@ -1410,7 +1376,7 @@
         else if (dy > 0) { openDrawer(); return; }
         else if (dy < 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = nearest(cardNodes, centerX(tiles[st.shelf])); }
-          else if (lightsShown() && (!camsShown() || centerX(tiles[st.shelf]) < 990)) {   // the left half: the lights
+          else if (lightsShown() && (!camsShown() || centerX(tiles[st.shelf]) < $('cams').getBoundingClientRect().left)) {   // left of the cameras: the lights
             st.zone = Z.LIGHTS;
             st.light = nearest($('lights').children, centerX(tiles[st.shelf]));
           } else if (camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(tiles[st.shelf])); }
@@ -1453,7 +1419,8 @@
         if (dx) {
           if (st.light + dx >= 0 && st.light + dx < pills.length) st.light += dx;
           else if (dx > 0 && camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, 0); }
-        } else if (dy < 0) { st.zone = Z.TOP; st.top = picksShown() ? st.tab : 3; }
+        } else if (lightRow(pills, dy) >= 0) st.light = lightRow(pills, dy);
+        else if (dy < 0) { st.zone = Z.TOP; st.top = picksShown() ? st.tab : 3; }
         else if (dy > 0 && shelf.length) { st.zone = Z.SHELF; st.shelf = nearest(tiles, centerX(pills[st.light])); }
         break;
       case Z.DRAWER:
@@ -1552,6 +1519,7 @@
    * Snapshots, not video: the TV's player doesn't open these cameras' RTSP streams.
    */
   var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 2000, CAM_WAIT = 8000, camSeq = 0;
+  var CAM_W = 494, CAM_H = 278, CAM_GAP = 20;   // home.css: #cams and .cam
 
   function camURL(cam) {
     return 'http://' + cam.host + '/tmpfs/auto.jpg?usr=' + encodeURIComponent(CONFIG.cameraUser || '') +
@@ -1595,11 +1563,11 @@
     var holder = $('cams');
     for (var i = 0; i < CAMS.length; i++) {
       var tile = el('div', 'cam', holder);
-      tile.style.left = (i % 2) * 430 + 'px';
-      tile.style.top = Math.floor(i / 2) * 251 + 'px';
+      tile.style.left = (i % 2) * (CAM_W + CAM_GAP) + 'px';
+      tile.style.top = Math.floor(i / 2) * (CAM_H + CAM_GAP) + 'px';
       var canvas = el('canvas', '', tile);   // the tile's size: see snapshot()
-      canvas.width = 410;
-      canvas.height = 231;
+      canvas.width = CAM_W;
+      canvas.height = CAM_H;
       hover(tile, Z.CAMS, i);
       // Half a second apart: all four at once while the app starts, some took longer than CAM_WAIT.
       setTimeout(camLoop.bind(null, i), i * 500);
