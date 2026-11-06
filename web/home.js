@@ -1598,6 +1598,27 @@
       '&pwd=' + encodeURIComponent(CONFIG.cameraPassword || '') + '&t=' + Date.now();
   }
 
+  var CAM_RADIUS = 40;   // home.css: .cam
+
+  /**
+   * The snapshot into a tile's canvas, its corners rounded in the canvas itself: older TVs don't clip a canvas to its
+   * tile's rounded corners (always, or once the focused tile is scaled).
+   */
+  function drawRounded(canvas, img) {
+    var c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, r = CAM_RADIUS;
+    c.save();
+    c.beginPath();
+    c.moveTo(r, 0);
+    c.arcTo(w, 0, w, h, r);
+    c.arcTo(w, h, 0, h, r);
+    c.arcTo(0, h, 0, 0, r);
+    c.arcTo(0, 0, w, 0, r);
+    c.closePath();
+    c.clip();
+    c.drawImage(img, 0, 0, w, h);
+    c.restore();
+  }
+
   /**
    * Puts cam's next snapshot on `to` once all of it has come, so the picture never goes blank; then done(ok). A tile is
    * a canvas its own size: the 1920 x 1080 snapshot is drawn into it and let go, so a tile keeps 0.4 MB, not 8 MB of
@@ -1612,7 +1633,7 @@
       shot.onload = shot.onerror = null;
       if (ok) {
         cam.last = shot.src;   // for the full-screen view's first picture, from the cache
-        if (to.getContext) to.getContext('2d').drawImage(shot, 0, 0, to.width, to.height);
+        if (to.getContext) drawRounded(to, shot);
         else to.src = shot.src;
       }
       setClass(to.parentNode, 'off', !ok);

@@ -544,7 +544,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: absolute;
   width: 494px;
   height: 278px;
-  border-radius: 18px;
+  border-radius: 40px;   /* home.js: CAM_RADIUS, which rounds the picture in its canvas too */
   overflow: hidden;
   background: #1C1C1E;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
