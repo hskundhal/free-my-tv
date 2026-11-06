@@ -130,6 +130,25 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #fx .bird .wing { position: absolute; top: 6px; left: 0; width: 18px; height: 3px; border-radius: 2px; background: rgba(25, 45, 80, 0.6); -webkit-transform-origin: 100% 50%; transform-origin: 100% 50%; -webkit-animation: fx-flap 0.45s ease-in-out infinite alternate; animation: fx-flap 0.45s ease-in-out infinite alternate; }
 #fx .bird .wing.right { left: 18px; -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-animation-name: fx-flap-right; animation-name: fx-flap-right; }
 #fx b.leaf { border-radius: 0 80% 0 80%; opacity: 0.85; -webkit-animation-name: fx-leaf; animation-name: fx-leaf; }
+/* A clear night's shooting star (shootingStar): a thin streak, its head bright, across the sky for a moment. */
+#fx b.shoot { width: 150px; height: 2px; border-radius: 1px; opacity: 0; background: -webkit-linear-gradient(left, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95)); background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95)); -webkit-animation-name: fx-shoot; animation-name: fx-shoot; }
+@-webkit-keyframes fx-shoot { 0% { opacity: 0; -webkit-transform: translate(0, 0) rotate(10deg); } 1% { opacity: 1; } 6%, 100% { opacity: 0; -webkit-transform: translate(380px, 67px) rotate(10deg); } }
+@keyframes fx-shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(10deg); } 1% { opacity: 1; } 6%, 100% { opacity: 0; transform: translate(380px, 67px) rotate(10deg); } }
+/* A branch reaching in from the top left corner, part of the weather's background (makeBranch): its leaves flutter and
+   the whole branch sways from the corner, clear of the clock below it. */
+#branch { position: absolute; left: 0; top: 0; width: 520px; height: 200px; color: #6A5140; display: none; -webkit-transform-origin: 0 0; transform-origin: 0 0; -webkit-animation: branch-sway 7s ease-in-out infinite alternate; animation: branch-sway 7s ease-in-out infinite alternate; }
+.mood-bg #branch { display: block; }
+#branch svg { position: absolute; left: 0; top: 0; }
+#branch .lf { position: absolute; width: 0; height: 0; }
+#branch .lf i { position: absolute; left: 0; display: block; border-radius: 0 80% 0 80%; background: -webkit-linear-gradient(left, #2C6638, #63A660); background: linear-gradient(to right, #2C6638, #63A660); -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-animation: leaf-flutter 3s ease-in-out infinite alternate; animation: leaf-flutter 3s ease-in-out infinite alternate; }
+#branch .lf i.light { background: -webkit-linear-gradient(left, #3D7E42, #8DC47A); background: linear-gradient(to right, #3D7E42, #8DC47A); }
+/* Each leaf's vein, from the stem. */
+#branch .lf i::after { content: ''; position: absolute; left: 3px; right: 22%; top: 50%; height: 1px; margin-top: -0.5px; background: rgba(20, 50, 25, 0.35); }
+@-webkit-keyframes branch-sway { from { -webkit-transform: rotate(-1.2deg); } to { -webkit-transform: rotate(0.8deg); } }
+@keyframes branch-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(0.8deg); } }
+@-webkit-keyframes leaf-flutter { from { -webkit-transform: rotate(-9deg); } to { -webkit-transform: rotate(7deg); } }
+@keyframes leaf-flutter { from { transform: rotate(-9deg); } to { transform: rotate(7deg); } }
+.lite #branch, .lite #branch .lf i { -webkit-animation: none; animation: none; }
 #fx.stars i { border-radius: 50%; background: #FFF; -webkit-animation-name: fx-twinkle; animation-name: fx-twinkle; -webkit-animation-direction: alternate; animation-direction: alternate; -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out; }
 @-webkit-keyframes fx-sun { from { opacity: 0.6; -webkit-transform: scale(0.96); } to { opacity: 1; -webkit-transform: scale(1.04); } }
 @keyframes fx-sun { from { opacity: 0.6; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }

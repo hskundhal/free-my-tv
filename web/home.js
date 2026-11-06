@@ -1743,6 +1743,7 @@
     }
     for (k = 0; kind === 'sun' && k < 4; k++) bird(box);
     for (k = 0; kind === 'wind' && k < 14; k++) leaf(box);
+    for (k = 0; kind === 'stars' && k < 2; k++) shootingStar(box, k ? 29 : 17);
   }
 
   function timing(node, seconds, delay) {
@@ -1769,6 +1770,48 @@
     el('span', 'wing right', b);
     b.style.top = (6 + Math.random() * 26) + '%';
     timing(b, s, -Math.random() * s);
+  }
+
+  /**
+   * A clear night's shooting star: across the sky for a second or two, every `seconds`, somewhere new each time. Along
+   * the top, where the sky is open: lower down, the cameras and the cards would hide it.
+   */
+  function shootingStar(box, seconds) {
+    var s = el('b', 'shoot', box);
+    function place() {
+      s.style.left = (15 + Math.random() * 50) + '%';
+      s.style.top = (0.5 + Math.random() * 2.5) + '%';
+    }
+    place();
+    s.addEventListener('animationiteration', place);
+    s.addEventListener('webkitAnimationIteration', place);
+    timing(s, seconds, -Math.random() * seconds);
+  }
+
+  // The branch at the top left: its pieces (SVG path, stroke width), thinner towards the tip, and its leaves: where each
+  // one's stem is (x, y), which way it points (degrees: 0 right, 90 down) and how long it is. All above the clock.
+  var BRANCH = [['M-20,-8 Q60,22 150,34', 12], ['M150,34 Q250,46 340,54', 8], ['M340,54 Q400,60 455,70', 4.5],
+    ['M118,30 Q148,60 166,82', 3.5], ['M282,50 Q302,26 334,12', 3]];
+  var BRANCH_LEAVES = [[92, 23, 112, 44], [150, 34, 68, 50], [166, 82, 98, 46], [212, 41, 128, 42], [270, 48, 58, 48],
+    [334, 12, -24, 44], [392, 60, 40, 40], [455, 70, 14, 46]];
+
+  /** Once, at the start: the branch and its leaves, each leaf fluttering at its own pace (home.css: #branch). */
+  function makeBranch() {
+    var box = $('branch'), svg = '<svg viewBox="0 0 520 200" width="520" height="200">';
+    for (var i = 0; i < BRANCH.length; i++) {
+      svg += '<path d="' + BRANCH[i][0] + '" fill="none" stroke="currentColor" stroke-width="' + BRANCH[i][1] + '" stroke-linecap="round"/>';
+    }
+    box.innerHTML = svg + '</svg>';
+    for (var j = 0; j < BRANCH_LEAVES.length; j++) {
+      var f = BRANCH_LEAVES[j], at = el('span', 'lf', box), leaf = el('i', j % 3 === 1 ? 'light' : '', at), h = Math.round(f[3] * 0.42);
+      at.style.left = f[0] + 'px';
+      at.style.top = f[1] + 'px';
+      at.style.webkitTransform = at.style.transform = 'rotate(' + f[2] + 'deg)';
+      leaf.style.width = f[3] + 'px';
+      leaf.style.height = h + 'px';
+      leaf.style.top = -Math.round(h / 2) + 'px';
+      timing(leaf, 2.4 + Math.random() * 1.8, -Math.random() * 3);
+    }
   }
 
   var LEAF_COLORS = ['#E8A33D', '#D9692B', '#C2452D', '#C9962E', '#9C6B36'];
@@ -2033,6 +2076,7 @@
   renderCams();
   renderLights();
   makeSparks();
+  makeBranch();
   loadApps(function () {
     renderAll();
     restInDrawer();
