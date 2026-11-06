@@ -506,8 +506,8 @@
   }
 
   /**
-   * At the top, in a glass card: the weather now (its symbol and temperature, the condition and today's high and low),
-   * then the next 6 hours, or the next 5 days with Home Settings → Forecast.
+   * At the top left, in a glass card: the weather now (its symbol and temperature, the condition and today's high and
+   * low), and along its bottom the next 6 hours, or the next 5 days with Home Settings → Forecast.
    */
   function renderTopWeather() {
     var box = $('wxtop');
@@ -522,10 +522,8 @@
     el('div', 'cond', about, Data.condition(w.code, w.isDay));
     el('div', 'range', about, trf('H:{max}', {max: Data.degrees(w.max)}) + '  ' + trf('L:{min}', {min: Data.degrees(w.min)}));
     var days = Prefs.forecast() === 'days' && w.days && w.days.length > 0, list = days ? w.days : w.hours;
-    if (!list || !list.length) return;
-    el('div', 'split', box);
-    var hours = el('div', 'hrs', box);
-    for (var h = 0; h < list.length && h < (days ? 5 : 6); h++) {
+    var hours = el('div', days ? 'hrs days' : 'hrs', box);
+    for (var h = 0; list && h < list.length && h < (days ? 5 : 6); h++) {
       var x = list[h], xName = Data.symbol(x.code, days || x.day), cell = el('div', 'hr ' + xName, hours);
       el('div', 't', cell, days ? Data.weekday(x.at) : Data.hour(x.at));
       sym(xName, cell);
@@ -533,22 +531,17 @@
     }
   }
 
-  // MARK: - Lights: Kasa switches as toggles under the calendar (kasa_user, lights; kasa.js)
-
-  /** The pill nearest st.light's in the row above (dy < 0) or below it, or -1 when it's in the first or last row. */
-  function lightRow(pills, dy) {
-    var y = pills[st.light].offsetTop, row = -1, inRow = [], first = -1;
-    for (var i = 0; i < pills.length; i++) {
-      var t = pills[i].offsetTop;
-      if (dy < 0 ? t < y : t > y) {
-        if (row < 0 || (dy < 0 ? t > row : t < row)) { row = t; inRow = []; first = i; }
-        if (t === row) inRow.push(pills[i]);
-      }
-    }
-    return row < 0 ? -1 : first + nearest(inRow, centerX(pills[st.light]));
-  }
+  // MARK: - Lights: Kasa switches as toggles in a row under the cameras (kasa_user, lights; kasa.js)
 
   function lightsShown() { return Kasa.lights.length > 0 && !cards.length; }
+
+  /** The pills across the cameras' width: as wide as their names, the room left between them (12 to 48 px each). */
+  function spreadLights() {
+    var row = $('lights'), pills = row.children, n = pills.length, used = 0;
+    for (var i = 0; i < n; i++) used += pills[i].offsetWidth;
+    var gap = n > 1 ? Math.max(12, Math.min(48, Math.floor((row.clientWidth - used) / (n - 1)))) : 0;
+    for (var j = 0; j < n; j++) pills[j].style.marginRight = (j < n - 1 ? gap : 0) + 'px';
+  }
 
   /** Once, at the start: a pill per light, its dot lit while it's on; Kasa.onChange keeps them current. */
   function renderLights() {
@@ -569,6 +562,7 @@
       setClass(pills[i], 'unknown', Kasa.lights[i].on === null);   // not read yet, or out of reach
       setClass(pills[i], 'busy', Kasa.lights[i].busy);
     }
+    spreadLights();   // again once the font has come, and as the dots change
   }
 
   Kasa.onChange(updateLights);
@@ -1376,7 +1370,7 @@
         else if (dy > 0) { openDrawer(); return; }
         else if (dy < 0) {
           if (cards.length) { st.zone = Z.CARDS; st.card = nearest(cardNodes, centerX(tiles[st.shelf])); }
-          else if (lightsShown() && (!camsShown() || centerX(tiles[st.shelf]) < $('cams').getBoundingClientRect().left)) {   // left of the cameras: the lights
+          else if (lightsShown()) {   // the lights' row, under the cameras
             st.zone = Z.LIGHTS;
             st.light = nearest($('lights').children, centerX(tiles[st.shelf]));
           } else if (camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(tiles[st.shelf])); }
@@ -1402,12 +1396,12 @@
         var camTiles = $('cams').children, camRow = Math.floor(st.cam / 2), camLast = Math.ceil(camTiles.length / 2) - 1;
         if (dx) {
           if (st.cam + dx >= 0 && st.cam + dx < camTiles.length && Math.floor((st.cam + dx) / 2) === camRow) st.cam += dx;
-          else if (dx < 0 && st.cam % 2 === 0 && lightsShown()) { st.zone = Z.LIGHTS; st.light = Kasa.lights.length - 1; }
         } else if (dy < 0) {
           if (camRow > 0) st.cam -= 2;
           else { st.zone = Z.TOP; st.top = 3 + nearest($('buttons').children, centerX(camTiles[st.cam])); }
         } else if (dy > 0) {
           if (camRow < camLast) st.cam = Math.min(camTiles.length - 1, st.cam + 2);
+          else if (lightsShown()) { st.zone = Z.LIGHTS; st.light = nearest($('lights').children, centerX(camTiles[st.cam])); }
           else if (shelf.length) { st.zone = Z.SHELF; st.shelf = nearest(tiles, centerX(camTiles[st.cam])); }
         }
         break;
@@ -1418,8 +1412,7 @@
         var pills = $('lights').children;
         if (dx) {
           if (st.light + dx >= 0 && st.light + dx < pills.length) st.light += dx;
-          else if (dx > 0 && camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, 0); }
-        } else if (lightRow(pills, dy) >= 0) st.light = lightRow(pills, dy);
+        } else if (dy < 0 && camsShown()) { st.zone = Z.CAMS; st.cam = camAt(Math.ceil(CAMS.length / 2) - 1, centerX(pills[st.light])); }
         else if (dy < 0) { st.zone = Z.TOP; st.top = picksShown() ? st.tab : 3; }
         else if (dy > 0 && shelf.length) { st.zone = Z.SHELF; st.shelf = nearest(tiles, centerX(pills[st.light])); }
         break;
@@ -1519,7 +1512,7 @@
    * Snapshots, not video: the TV's player doesn't open these cameras' RTSP streams.
    */
   var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 2000, CAM_WAIT = 8000, camSeq = 0;
-  var CAM_W = 494, CAM_H = 278, CAM_GAP = 20;   // home.css: #cams and .cam
+  var CAM_W = 470, CAM_H = 264, CAM_GAP = 20;   // home.css: #cams and .cam
 
   function camURL(cam) {
     return 'http://' + cam.host + '/tmpfs/auto.jpg?usr=' + encodeURIComponent(CONFIG.cameraUser || '') +
