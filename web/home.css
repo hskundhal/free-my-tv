@@ -517,7 +517,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .light.on { background: rgba(255, 196, 77, 0.24); }
 /* Dimmers: the amber fills the pill as far as the brightness goes; focused, the pill shows the level, and CH up and
    down change it (home.js: lightKey). */
-.light .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255, 196, 77, 0.3); }
+/* The amber is an oval of its own, as round as the pill and never narrower than a circle: a focused pill is scaled, and
+   older TVs then don't clip its children to its rounded corners. Only while a dimmer is on. */
+.light .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; min-width: 64px; border-radius: 32px; background: rgba(255, 196, 77, 0.3); display: none; }
+.light.dimmable.on .fill { display: block; }
 .light .label, .light .pct { position: relative; }
 .light .pct { display: none; margin-left: 10px; color: #FFC44D; }
 .light.dimmable.focus .pct { display: inline; }

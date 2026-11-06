@@ -577,7 +577,7 @@
       setClass(pills[i], 'unknown', light.on === null);   // not read yet, or out of reach
       setClass(pills[i], 'busy', light.busy);
       setClass(pills[i], 'dimmable', !!light.dimmable);
-      pills[i].firstChild.style.width = (light.dimmable && lit ? light.level : 0) + '%';   // the amber, as far as it's bright
+      pills[i].firstChild.style.width = (light.level || 0) + '%';   // the amber, as far as it's bright (home.css: while on)
       pills[i].lastChild.textContent = light.dimmable ? light.level + '%' : '';
     }
     spreadLights();   // again once the font has come, and as the dots change
