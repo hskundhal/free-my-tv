@@ -391,7 +391,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* The weather card, as the drawer's were, at the bottom of the left column: its symbol and temperature, the condition
    and today's high and low on the right, the next hours along the bottom, each its time, symbol and temperature. Its
    own size and line heights. */
-#wxtop { position: absolute; left: 80px; top: 516px; width: 728px; height: 232px; border-radius: 30px; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
+#wxtop { position: absolute; left: 80px; top: 540px; width: 728px; height: 232px; border-radius: 30px; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
 .no-picks #wxtop { display: block; }
 #wxtop:empty { display: none; }
 #wxtop .now { position: absolute; left: 28px; top: 18px; height: 76px; line-height: 76px; }
@@ -452,7 +452,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* calendar_urls: the next two events under the clock's date, smaller than it: a dot, when, and the title. */
 /* Under the clock, without a card, from the column's left edge as the weather card. */
-#events { position: absolute; left: 80px; top: 384px; width: 728px; display: none; }
+#events { position: absolute; left: 80px; top: 396px; width: 728px; display: none; }
 .no-picks #events { display: block; }
 #events:empty { display: none; }
 #events .ev { font-size: 24px; font-weight: 500; line-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1D1D1F; }
@@ -461,16 +461,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #events .title { color: #6E6E73; }
 .night #events .ev { color: #F5F5F7; }
 .night #events .title { color: rgba(245, 245, 247, 0.72); }
-/* The weather card: lighter than the drawer's glass, so the sky shows through. Colors only (no blur): nothing more for
-   the TV to keep in memory. */
-#wxtop.glass { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
-.night #wxtop.glass { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+/* The weather and lights cards: lighter than the drawer's glass, so the sky shows through. Colors only (no blur):
+   nothing more for the TV to keep in memory. */
+#wxtop.glass, #lights.glass { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.night #wxtop.glass, .night #lights.glass { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
 
-/* lights: Kasa switches in a row under the cameras, a pill each; its dot glows amber while the light is on. */
+/* lights: Kasa switches in a row under the cameras, in a card of their own, a pill each; its dot glows amber while
+   the light is on. The card's corners follow the pills' (their 32 px radius and its 12 px padding). */
 /* Across the cameras' width (spreadLights): as wide as their names, or, for a few short ones, all as wide; the dot and
    the name centred. */
-#lights { position: absolute; left: 832px; top: 684px; width: 1008px; height: 64px; white-space: nowrap; display: none; }
+#lights { position: absolute; left: 832px; top: 684px; width: 1008px; padding: 12px; border-radius: 44px; box-sizing: border-box; white-space: nowrap; display: none; }
 .no-picks #lights { display: block; }
+#lights:empty { display: none; }
 .light {
   position: relative;
   display: inline-block;
@@ -547,6 +549,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: linear-gradient(rgba(34, 34, 38, 0.72), rgba(17, 17, 19, 0.6));
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
+/* Without the picks, as light as the home screen's cards: the sky shows through. */
+.no-picks #platter { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.night.no-picks #platter { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
 
 #tiles {
   position: absolute;

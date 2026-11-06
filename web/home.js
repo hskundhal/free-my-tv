@@ -544,12 +544,13 @@
    * that room would be over 48 px (a few short names), all as wide instead, 16 px apart.
    */
   function spreadLights() {
-    var row = $('lights'), pills = row.children, n = pills.length, used = 0, i;
+    var row = $('lights'), pills = row.children, n = pills.length, used = 0, i, cs = getComputedStyle(row);
+    var room = row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);   // inside the card
     for (i = 0; i < n; i++) { pills[i].style.width = ''; used += pills[i].offsetWidth; }
-    var gap = n > 1 ? Math.floor((row.clientWidth - used) / (n - 1)) : 0, even = n > 1 && gap > 48;
+    var gap = n > 1 ? Math.floor((room - used) / (n - 1)) : 0, even = n > 1 && gap > 48;
     if (even) gap = 16;
     for (i = 0; i < n; i++) {
-      if (even) pills[i].style.width = Math.floor((row.clientWidth - (n - 1) * gap) / n) + 'px';
+      if (even) pills[i].style.width = Math.floor((room - (n - 1) * gap) / n) + 'px';
       pills[i].style.marginRight = (i < n - 1 ? Math.max(12, gap) : 0) + 'px';
     }
   }
@@ -613,14 +614,17 @@
   var shelfFirst = 0, tileStep = 0, tileLeft = 0;
 
   function renderShelf() {
-    var n = Math.min(shelf.length, SHELF_VISIBLE), gap = 48, pad = 40;
+    var n = Math.min(shelf.length, SHELF_VISIBLE), pad = 40, span = 1760, inner = span - 2 * pad;
     // 16:9 tiles, 10% smaller than Android's: never taller than 113, and the glass keeps its bottom edge.
-    var tw = Math.min(113 * 16 / 9, (1760 - Math.max(0, n - 1) * gap) / Math.max(1, n)), th = tw * 9 / 16;
-    var width = n * tw + Math.max(0, n - 1) * gap, left = (1920 - width) / 2;
+    var tw = Math.min(113 * 16 / 9, (inner - Math.max(0, n - 1) * 48) / Math.max(1, n)), th = tw * 9 / 16;
+    // The glass spans the content (80 to 1840: the left column's edge to the cameras'), the apps spread across it, at
+    // most 120 px apart: a few are centred.
+    var gap = n > 1 ? Math.min(120, (inner - n * tw) / (n - 1)) : 0;
+    var width = n * tw + Math.max(0, n - 1) * gap, left = 80 + pad + (inner - width) / 2;
     var platter = $('platter');
     platter.style.display = n ? '' : 'none';
-    platter.style.left = (left - pad) + 'px';
-    platter.style.width = (width + 2 * pad) + 'px';
+    platter.style.left = '80px';
+    platter.style.width = span + 'px';
     platter.style.top = (814 + 126 - th) + 'px';
     platter.style.height = (th + 2 * pad) + 'px';
     $('quotes').style.right = (1920 - left - width) + 'px';
@@ -643,7 +647,7 @@
     for (var a = 0; a < 2; a++) {
       var arrow = sym('chevron_right', platter);
       arrow.className += a ? ' more' : ' more back';
-      arrow.style.left = (a ? width + 2 * pad - 14 : 14) - 8.5 + 'px';
+      arrow.style.left = (a ? span - 14 : 14) - 8.5 + 'px';
       arrow.style.top = (pad + th / 2 - 8.5) + 'px';
     }
     st.shelf = Math.min(st.shelf, Math.max(0, shelf.length - 1));
