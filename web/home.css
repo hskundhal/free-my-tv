@@ -409,19 +409,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
    the weather card on the left; the cameras with the lights under them on the right. */
 /* The weather card, as the drawer's were, at the bottom of the left column: its symbol and temperature, the condition
    and today's high and low on the right, the next hours along the bottom, each its time, symbol and temperature. Its
-   own size and line heights. */
-#wxtop { position: absolute; left: 80px; top: 540px; width: 728px; height: 232px; border-radius: 30px; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
+   own size and line heights. An oval, as the shelf and the light switches: what's in it keeps clear of its round ends. */
+#wxtop { position: absolute; left: 80px; top: 540px; width: 728px; height: 232px; border-radius: 116px; white-space: nowrap; letter-spacing: 0; color: #1D1D1F; display: none; }
 .no-picks #wxtop { display: block; }
 #wxtop:empty { display: none; }
-#wxtop .now { position: absolute; left: 28px; top: 18px; height: 76px; line-height: 76px; }
+#wxtop .now { position: absolute; left: 60px; top: 18px; height: 76px; line-height: 76px; }
 #wxtop .icon { position: relative; display: inline-block; width: 60px; height: 60px; vertical-align: -6px; margin-right: 16px; }
 #wxtop .icon .sym { position: absolute; left: 0; top: 0; width: 60px; height: 60px; }
 #wxtop .temp { font-size: 72px; font-weight: 600; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-#wxtop .about { position: absolute; right: 30px; top: 22px; text-align: right; }
+#wxtop .about { position: absolute; right: 60px; top: 22px; text-align: right; }
 /* A long condition ends in "…". */
 #wxtop .cond { max-width: 400px; overflow: hidden; text-overflow: ellipsis; font-size: 30px; font-weight: 500; line-height: 38px; }
 #wxtop .range { margin-top: 2px; font-size: 24px; font-weight: 500; line-height: 30px; color: #6E6E73; -webkit-font-feature-settings: 'tnum'; font-feature-settings: 'tnum'; }
-#wxtop .hrs { position: absolute; left: 16px; right: 16px; bottom: 18px; }
+#wxtop .hrs { position: absolute; left: 44px; right: 44px; bottom: 18px; }
 /* The weather icon, alive: the sun turns, the moon glows, clouds and fog drift, rain and snow fall, lightning flickers.
    Only transform and opacity animate (older TVs), prefixed too (webOS 3's Chrome 38). */
 @-webkit-keyframes wx-turn { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
@@ -626,20 +626,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Over the whole tile, fading out halfway, and rounded as it: a focused (scaled) tile isn't clipped on older TVs. */
 .tile::after {
   content: '';
   position: absolute;
   left: 0;
   top: 0;
   right: 0;
-  height: 50%;
-  background: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
-  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+  bottom: 0;
+  border-radius: inherit;
+  background: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 50%);
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 50%);
   opacity: 0;
   -webkit-transition: opacity 0.17s;
   transition: opacity 0.17s;
 }
 .tile.focus { -webkit-transform: scale(1.2); transform: scale(1.2); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34); z-index: 2; }
+/* Without the picks, ovals as their shelf and the light switches. */
+.no-picks .tile { border-radius: 200px; }
 .tile.focus::after { opacity: 1; }
 /* Fireworks around the app that takes the focus (burst in home.js): sparks fly out from its edge and fade. */
 #sparks { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 3; }
