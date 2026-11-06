@@ -451,20 +451,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .night #wxtop .range, .night #wxtop .hr .t { color: rgba(245, 245, 247, 0.62); }
 
 /* calendar_urls: the next two events under the clock's date, smaller than it: a dot, when, and the title. */
-/* In a glass card as the weather's, under the clock. */
-#events { position: absolute; left: 80px; top: 361px; width: 728px; height: 124px; padding: 18px 16px 18px 22px; border-radius: 30px; box-sizing: border-box; display: none; }
+/* Under the clock, centred as it is, without a card. */
+#events { position: absolute; left: 80px; top: 384px; width: 728px; text-align: center; display: none; }
 .no-picks #events { display: block; }
 #events:empty { display: none; }
-#events .ev { position: relative; padding-left: 28px; font-size: 27px; font-weight: 500; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1D1D1F; }
-#events .ev::before { content: ''; position: absolute; left: 2px; top: 16px; width: 12px; height: 12px; border-radius: 6px; background: #0A84FF; }
+#events .ev { font-size: 24px; font-weight: 500; line-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1D1D1F; }
+#events .ev::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 12px; vertical-align: 2px; border-radius: 5px; background: #0A84FF; }
 #events .when { font-weight: 600; margin-right: 14px; }
 #events .title { color: #6E6E73; }
 .night #events .ev { color: #F5F5F7; }
 .night #events .title { color: rgba(245, 245, 247, 0.72); }
-/* The home screen's cards: lighter than the drawer's glass, so the sky shows through. Colors only (no blur): nothing
-   more for the TV to keep in memory. */
-#wxtop.glass, #events.glass { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
-.night #wxtop.glass, .night #events.glass { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+/* The weather card: lighter than the drawer's glass, so the sky shows through. Colors only (no blur): nothing more for
+   the TV to keep in memory. */
+#wxtop.glass { background: rgba(255, 255, 255, 0.4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.night #wxtop.glass { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
 
 /* lights: Kasa switches in a row under the cameras, a pill each; its dot glows amber while the light is on. */
 /* Pills as wide as their names, spread across the cameras' width (spreadLights). */

@@ -46,9 +46,13 @@ var Kasa = (function () {
   }
 
   /** The lights' device ids and servers, from the account's device list; done(ok). */
-  function find(done) {
+  function find(done, signedIn) {
     post(CLOUD + '?token=' + token, {method: 'getDeviceList'}, function (r) {
-      if (!r || r.error_code !== 0) { done(false); return; }
+      if (!r || r.error_code !== 0) {
+        // The cloud refused the kept token ("Token expired", -20651): signs in again, once.
+        if (r && !signedIn) signIn(done); else done(false);
+        return;
+      }
       var list = r.result.deviceList || [];
       for (var i = 0; i < lights.length; i++) {
         for (var j = 0; j < list.length; j++) {
@@ -67,7 +71,7 @@ var Kasa = (function () {
       if (!r || r.error_code !== 0) { done(false); return; }
       token = r.result.token;
       keep();
-      find(done);
+      find(done, true);
     });
   }
 

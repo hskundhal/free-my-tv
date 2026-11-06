@@ -260,9 +260,10 @@ var TV = (function () {
           if (out.some(function (x) { return x.id === id; })) return;
           try { out.push(samsungApp(window.tizen.application.getAppInfo(id))); } catch (e) {}
         });
-        // The built-in Netflix stays only when the store's Netflix isn't installed.
-        var store = out.some(function (x) { return /\.Netflix$/.test(x.id); });
-        if (store) out = out.filter(function (x) { return x.id.indexOf('org.tizen.netflix') !== 0; });
+        // One Netflix: the built-in one where there is one. On a 2017 MU6300 (Tizen 3) the store's (RN1MCdNq8t.Netflix)
+        // opens to a black screen, launched, by DIAL or by the remote API alike; Smart Hub opens the built-in one.
+        var builtIn = out.some(function (x) { return x.id === 'org.tizen.netflix-app'; });
+        if (builtIn) out = out.filter(function (x) { return !/\.Netflix$/.test(x.id); });
         // Smart Hub keeps its own order, which isn't readable: the same alphabetical order as All Apps elsewhere.
         out.sort(function (x, y) { var a = x.title.toLowerCase(), b = y.title.toLowerCase(); return a < b ? -1 : a > b ? 1 : 0; });
         done(out);
@@ -317,9 +318,8 @@ var TV = (function () {
       }
     }
     function failed() { if (done) done(false); }
-    // A native id (launch doesn't open those on Tizen 2.3) or Netflix (launched, it stays a black screen on a 2017
-    // MU6300, Tizen 3: it wants the start its DIAL server gives it): DIAL first, and launch where DIAL doesn't answer.
-    if (dial && (NATIVE.test(id) || dial === 'Netflix')) {
+    // A native id: DIAL first (launch doesn't open those on Tizen 2.3), and launch where DIAL doesn't answer.
+    if (dial && NATIVE.test(id)) {
       dialLaunch(dial, function (ok) { if (ok) { if (done) done(true); } else launch(failed); });
       return;
     }
