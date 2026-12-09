@@ -364,6 +364,7 @@
     focusRows($('keypick'), st.key, st.zone === Z.KEY);
     focusRows($('textpick'), st.text, st.zone === Z.TEXT);
     setClass(body, 'drawer-open', st.zone === Z.DRAWER);
+    Birds.refresh();   // off the app that took the focus
   }
 
   function focusRows(sheet, index, on) {
@@ -690,7 +691,27 @@
     var arrows = $('platter').children;
     arrows[0].style.visibility = shelfFirst > 0 ? '' : 'hidden';
     arrows[1].style.visibility = shelfFirst + n < shelf.length ? '' : 'hidden';
+    Birds.refresh();   // along with their apps
   }
+
+  // MARK: - Birds: two that wander over the shelf's apps (birds.js)
+
+  /**
+   * Where they may land: the flat middle of the top edge of each app in sight on the shelf (clear of an oval's round
+   * ends), [x from, x to, y, its index] in #home, where the row's scroll puts it. Not the app with the focus: it grows.
+   */
+  function perches() {
+    var out = [], tiles = $('tiles').children, n = Math.min(shelf.length, SHELF_VISIBLE);
+    for (var i = shelfFirst; i < shelfFirst + n && i < tiles.length; i++) {
+      if (st.zone === Z.SHELF && st.shelf === i) continue;
+      var t = tiles[i], x = t.offsetLeft - shelfFirst * tileStep, end = Math.min(t.offsetHeight / 2 + 4, t.offsetWidth / 2);
+      out.push([x + end, x + t.offsetWidth - end, t.offsetTop, i]);
+    }
+    return out;
+  }
+
+  /** They fly while the home screen is in sight: not under a sheet, a camera full screen or the screensaver. */
+  function birdsLive() { return !saverOn && !document.hidden && !sheetOpen() && st.zone !== Z.CAM; }
 
   // MARK: - Fireworks: a short burst of sparks around the shelf's app as it takes the focus
 
@@ -2357,6 +2378,7 @@
   renderLights();
   makeSparks();
   makeBranch();
+  Birds.start($('birds'), perches, birdsLive);
   loadApps(function () {
     renderAll();
     restInDrawer();
