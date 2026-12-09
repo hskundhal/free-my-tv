@@ -63,6 +63,21 @@ var Prefs = (function () {
   try { v = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
   function pick(name, fallback) { return v[name] === undefined ? fallback : v[name]; }
+
+  /** config.properties' list: the cameras' addresses (cameras) or the calendars' (calendar_urls). */
+  function built(name) {
+    if (name === 'cameras') return (CONFIG.cameras || []).map(function (cam) { return cam.host; });
+    return (CONFIG.calendars || []).slice();
+  }
+
+  /**
+   * The list as changed on the TV (Home Settings), or config.properties'. The TV's is kept with the list it replaced,
+   * so a build with another one in config.properties wins over it.
+   */
+  function list(name) {
+    var mine = v[name], from = JSON.stringify(built(name));
+    return mine === undefined || v[name + 'Built'] !== from ? built(name) : mine.slice();
+  }
   return {
     version: 0,
     language: function () { return pick('language', CONFIG.language || 'auto'); },
@@ -89,6 +104,17 @@ var Prefs = (function () {
     /** True when the key in use was typed on the TV (Remove takes it back to config.properties'). */
     tmdbKeyOnTV: function () { return v.tmdbKey !== undefined; },
     setCity: function (name, lat, lon) { v.city = name; v.latitude = lat; v.longitude = lon; save(); this.version++; },
+    /** The cameras' addresses ("192.168.1.60", maybe with a port): typed on the TV, or config.properties' cameras. */
+    cameras: function () { return list('cameras'); },
+    /** The calendars' secret iCal addresses: typed on the TV, or config.properties' calendar_urls. */
+    calendars: function () { return list('calendars'); },
+    /** A new list of cameras or calendars, typed on the TV. */
+    setList: function (name, items) {
+      v[name] = items.slice();
+      v[name + 'Built'] = JSON.stringify(built(name));
+      save();
+      this.version++;
+    },
     /** Streaming services (keys like "netflix") whose titles are left out of the picks. */
     serviceOff: function (key) { return pick('servicesOff', []).indexOf(key) >= 0; },
     setServiceOff: function (key, off) {

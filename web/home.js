@@ -319,11 +319,13 @@
 
   // MARK: - Focus
 
-  var Z = {TOP: 'top', CARDS: 'cards', SHELF: 'shelf', DRAWER: 'drawer', APPS: 'apps', SETTINGS: 'settings', EDIT: 'edit', LANG: 'lang', CITY: 'city', KEY: 'key', ABOUT: 'about', CAMS: 'cams', CAM: 'cam', LIGHTS: 'lights'};
-  var st = {zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0, cam: 0, light: 0};
+  var Z = {TOP: 'top', CARDS: 'cards', SHELF: 'shelf', DRAWER: 'drawer', APPS: 'apps', SETTINGS: 'settings', EDIT: 'edit', LANG: 'lang', CITY: 'city', KEY: 'key', TEXT: 'text', ABOUT: 'about', CAMS: 'cams', CAM: 'cam', LIGHTS: 'lights'};
+  var st = {zone: Z.SHELF, top: 0, tab: 0, card: 0, shelf: 0, drawer: 0, grid: 0, row: 0, edit: 0, lang: 0, city: 0, key: 0, text: 0, cam: 0, light: 0};
   var cards = [];
 
-  function sheetOpen() { return st.zone === Z.APPS || st.zone === Z.SETTINGS || st.zone === Z.EDIT || st.zone === Z.LANG || st.zone === Z.CITY || st.zone === Z.KEY || st.zone === Z.ABOUT; }
+  function sheetZone(zone) { return zone === Z.APPS || zone === Z.SETTINGS || zone === Z.EDIT || zone === Z.LANG || zone === Z.CITY || zone === Z.KEY || zone === Z.TEXT || zone === Z.ABOUT; }
+
+  function sheetOpen() { return sheetZone(st.zone); }
 
   function updateFocus() {
     var i, list;
@@ -360,6 +362,7 @@
     if (langHint) langHint.textContent = (st.lang + 1) + ' / ' + languageChoices().length + '  ·  ' + tr('OK picks, Back cancels.');
     focusRows($('citypick'), st.city, st.zone === Z.CITY);
     focusRows($('keypick'), st.key, st.zone === Z.KEY);
+    focusRows($('textpick'), st.text, st.zone === Z.TEXT);
     setClass(body, 'drawer-open', st.zone === Z.DRAWER);
   }
 
@@ -861,6 +864,7 @@
     closeField('keypick');
     setClass($('citypick'), 'open', false);
     setClass($('keypick'), 'open', false);
+    dropEditor();
     langHint = null;
     st.zone = Z.SHELF;
     updateFocus();
@@ -913,6 +917,23 @@
             step: function () { Prefs.setServiceOff(key, !Prefs.serviceOff(key)); Data.refresh(); Data.settingsChanged(); }});
         })(sv[j].key, sv[j].name);
       }
+    }
+    // The cameras' and the calendars' addresses, each its own row, then one to add another (up to the most there's room for).
+    if (camerasOffered()) {
+      var cams = Prefs.cameras().slice(0, MAX_CAMS);
+      for (var c = 0; c <= cams.length && c < MAX_CAMS; c++) {
+        (function (c, host) {
+          rows.push({label: host ? trf('Camera {n}', {n: c + 1}) : tr('Add a camera'), value: host || '›', opens: !!host,
+            edit: 'camera' + c, step: function (d) { if (d >= 0) openEditor(cameraEditor(c)); }});
+        })(c, cams[c]);
+      }
+    }
+    var cals = Prefs.calendars().slice(0, MAX_CALENDARS);
+    for (var k = 0; k <= cals.length && k < MAX_CALENDARS; k++) {
+      (function (k, url) {
+        rows.push({label: url ? tr('Calendar') : tr('Add a calendar'), value: url ? short(Calendar.name(url) || hostOf(url), 24) : '›',
+          opens: !!url, edit: 'calendar' + k, step: function (d) { if (d >= 0) openEditor(calendarEditor(k)); }});
+      })(k, cals[k]);
     }
     rows.push({label: tr('Shelf'), value: '›', shelf: true, step: function (d) { if (d >= 0) openShelfEdit(); }});
     rows.push({label: tr('About this TV'), value: '›', about: true, step: function (d) { if (d >= 0) openAbout(); }});
@@ -1255,6 +1276,203 @@
     else askRemoveKey(true);
   }
 
+  // MARK: - Addresses: a camera's or a calendar's, typed on the TV, so a new one needs no new build
+
+  var MAX_CAMS = 4, MAX_CALENDARS = 4;   // the cameras' grid is 2 × 2
+  var editor = null, editStatus = '', editWarn = false, editTimer = 0, editSeq = 0, editAsking = false;
+
+  /** Camera rows in Home Settings: where the build has cameras or their login (a camera without it shows nothing). */
+  function camerasOffered() {
+    return (CONFIG.cameras || []).length > 0 || !!CONFIG.cameraUser || Prefs.cameras().length > 0;
+  }
+
+  /** "192.168.1.60", "http://192.168.1.60/" or "192.168.1.60:81": the camera's address (and port); '' for anything else. */
+  function cleanHost(typed) {
+    var host = typed.replace(/\s+/g, '').replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+    return /^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(host) ? host : '';
+  }
+
+  /** A calendar's address: https, or webcal (as other calendars give it), with a path; '' for anything else. */
+  function cleanCalendar(typed) {
+    var url = typed.replace(/\s+/g, '').replace(/^webcals?:\/\//i, 'https://');
+    return /^https?:\/\/[^\/]+\/\S+$/i.test(url) ? url : '';
+  }
+
+  function hostOf(url) { var m = /^[a-z]+:\/\/([^\/:]+)/i.exec(url); return m ? m[1] : url; }
+
+  function short(text, n) { return text.length > n ? text.slice(0, n - 1) + '…' : text; }
+
+  /**
+   * What the sheet edits: its title, the address (value: '' for a new one), the field's placeholder, the steps under it,
+   * the Home Settings row to come back to, clean(typed) → the address or '', save(address, done(status, warn, saved))
+   * and remove().
+   */
+  function cameraEditor(i) {
+    return {
+      title: trf('Camera {n}', {n: i + 1}),
+      value: Prefs.cameras()[i] || '',
+      placeholder: trf('IP address, such as {address}', {address: '192.168.1.60'}),
+      steps: tr("The camera's address on your network: its app or your router shows it."),
+      row: 'camera' + i,
+      clean: cleanHost,
+      // Saved at once (a camera can be off for a while), then one snapshot says whether it answers there.
+      save: function (host, done) {
+        var list = Prefs.cameras().slice(0, MAX_CAMS);
+        list[Math.min(i, list.length)] = host;
+        Prefs.setList('cameras', list);
+        renderCams();
+        loadShot(camURL({host: host}), function (shot) {
+          done(shot ? tr('Saved. The camera answers.') : trf('Saved, but no picture came from {address}.', {address: host}), !shot, true);
+        });
+      },
+      remove: function () {
+        var list = Prefs.cameras();
+        list.splice(i, 1);
+        Prefs.setList('cameras', list);
+        renderCams();
+      }
+    };
+  }
+
+  function calendarEditor(i) {
+    var url = Prefs.calendars()[i] || '';
+    var ed = {
+      title: url ? short(Calendar.name(url) || tr('Calendar'), 28) : tr('Add a calendar'),
+      value: url,
+      placeholder: tr('Secret address in iCal format'),
+      steps: tr('In Google Calendar on a computer: Settings, your calendar, Integrate calendar, then Secret address in iCal format.'),
+      row: 'calendar' + i,
+      clean: cleanCalendar,
+      // Read first: a mistyped secret address is saved only once it gives a calendar.
+      save: function (address, done) {
+        Calendar.check(address, function (err, name) {
+          if (err) {
+            done(err.notCalendar ? tr("That address didn't give a calendar.") : trf("Couldn't reach the calendar: {error}", {error: err.message}), true, false);
+            return;
+          }
+          var list = Prefs.calendars().slice(0, MAX_CALENDARS);
+          list[Math.min(i, list.length)] = address;
+          Prefs.setList('calendars', list);
+          Calendar.refresh();
+          ed.title = short(name || tr('Calendar'), 28);
+          done(trf('Saved: {name}.', {name: name || hostOf(address)}), false, true);
+        });
+      },
+      remove: function () {
+        var list = Prefs.calendars();
+        list.splice(i, 1);
+        Prefs.setList('calendars', list);
+        Calendar.refresh();
+      }
+    };
+    return ed;
+  }
+
+  /** The field, Save, and Remove once there's an address; or, asking, Cancel and Remove. */
+  function editorRows() { return editAsking ? 2 : editor && editor.value ? 3 : 2; }
+
+  function renderEditor() {
+    var box = $('textpick').firstChild, old = fieldOf('textpick'), inField = typingIn('textpick');
+    var typed = old ? old.value : editor.value;
+    box.innerHTML = '';
+    el('div', 'title', box, editAsking ? trf('Remove {name}?', {name: editor.title}) : editor.title);
+    var list = el('div', 'list', box), holder = el('div', 'rows', list);
+    list.style.height = editorRows() * 78 + 'px';
+    if (editAsking) {
+      hover(el('div', 'row', holder, tr('Cancel')), Z.TEXT, 0);
+      hover(el('div', 'row', holder, tr('Remove')), Z.TEXT, 1);
+      updateFocus();
+      return;
+    }
+    var field = textField(holder, Z.TEXT, typed, editor.placeholder, editor.title);
+    field.setAttribute('autocapitalize', 'none');   // addresses: no capitals, no corrections from the TV's keyboard
+    field.setAttribute('autocorrect', 'off');
+    var save = el('div', 'row', holder, tr('Save'));
+    sym('chevron_right', el('span', 'value', save));
+    hover(save, Z.TEXT, 1);
+    if (editor.value) hover(el('div', 'row', holder, tr('Remove')), Z.TEXT, 2);
+    if (editStatus) setClass(el('div', 'hint', box, editStatus), 'warn', editWarn);
+    el('div', 'hint steps', box, editor.steps);
+    if (inField) openField('textpick');
+    updateFocus();
+  }
+
+  function openEditor(ed) {
+    setClass($('settings'), 'open', false);
+    editor = ed;
+    st.zone = Z.TEXT;
+    st.text = 0;
+    editStatus = '';
+    editAsking = false;
+    $('textpick').firstChild.innerHTML = '';
+    renderEditor();
+    setClass($('textpick'), 'open', true);
+    openField('textpick');
+  }
+
+  function setEditStatus(text, warn) {
+    editStatus = text;
+    editWarn = !!warn;
+    clearTimeout(editTimer);
+    if (text && text !== tr('Checking…')) editTimer = setTimeout(function () {
+      editStatus = '';
+      var line = st.zone === Z.TEXT && $('textpick').querySelector('.hint:not(.steps)');
+      if (line) line.parentNode.removeChild(line);
+    }, 6000);
+    if (st.zone === Z.TEXT) renderEditor();
+  }
+
+  function saveEditor() {
+    var f = fieldOf('textpick'), typed = f ? f.value : '', address = editor.clean(typed), ed = editor;
+    closeField('textpick');
+    if (!typed.replace(/\s+/g, '')) { st.text = 0; openField('textpick'); updateFocus(); return; }
+    if (editStatus === tr('Checking…')) return;
+    if (!address) { setEditStatus(tr("That doesn't look like an address."), true); return; }
+    setEditStatus(tr('Checking…'));
+    var mine = ++editSeq;   // an answer for a sheet already closed is dropped (what it saved stays saved)
+    ed.save(address, function (text, warn, saved) {
+      if (saved) ed.value = address;
+      if (mine !== editSeq || st.zone !== Z.TEXT) return;
+      if (saved && fieldOf('textpick')) fieldOf('textpick').value = address;   // as saved: "http://" and the like gone
+      setEditStatus(text, warn);
+    });
+  }
+
+  /** Closes the sheet, whatever it was doing. */
+  function dropEditor() {
+    closeField('textpick');
+    setClass($('textpick'), 'open', false);
+    editSeq++;
+    clearTimeout(editTimer);
+    editStatus = '';
+    editAsking = false;
+    editor = null;
+  }
+
+  /** Back on its row of Home Settings (after Remove, the row that took its place). */
+  function closeEditor() {
+    var row = editor ? editor.row : '';
+    dropEditor();
+    openSettings();
+    for (var i = 0; i < rowsNow.length; i++) if (rowsNow[i].edit === row) st.row = i;
+    updateFocus();
+  }
+
+  function askRemoveEditor(on) {
+    editAsking = on;
+    editStatus = '';
+    clearTimeout(editTimer);
+    st.text = on ? 0 : 2;
+    renderEditor();
+  }
+
+  function activateEditor() {
+    if (editAsking) { if (st.text === 1) { editor.remove(); closeEditor(); } else askRemoveEditor(false); }
+    else if (st.text === 0) openField('textpick');
+    else if (st.text === 1) saveEditor();
+    else askRemoveEditor(true);
+  }
+
   // MARK: - About this TV: what to quote when reporting a problem, without LG's or Samsung's slow menus
 
   function renderAbout(info) {
@@ -1413,6 +1631,9 @@
       case Z.KEY:
         activateKey();
         return;
+      case Z.TEXT:
+        activateEditor();
+        return;
       case Z.ABOUT:
         closeAbout();
         return;
@@ -1523,6 +1744,9 @@
       case Z.KEY:
         if (dy) st.key = Math.max(0, Math.min(keyRows() - 1, st.key + dy));
         break;
+      case Z.TEXT:
+        if (dy) st.text = Math.max(0, Math.min(editorRows() - 1, st.text + dy));
+        break;
     }
     updateFocus();
   }
@@ -1539,6 +1763,7 @@
     if (st.zone === Z.LANG) { closeLanguages(false); return; }
     if (st.zone === Z.CITY) { closeCities(false); return; }
     if (st.zone === Z.KEY) { if (keyAsking) askRemoveKey(false); else closeKey(); return; }
+    if (st.zone === Z.TEXT) { if (editAsking) askRemoveEditor(false); else closeEditor(); return; }
     if (st.zone === Z.ABOUT) { closeAbout(); return; }
     if (sheetOpen()) { closeSheets(); return; }
     if (st.zone === Z.DRAWER) { closeDrawer(); return; }
@@ -1549,7 +1774,7 @@
   /** The pointer focuses what it's over (the Magic Remote, or a mouse when previewing). */
   function hover(node, zone, index) {
     node.onmouseover = function () {
-      if (saverOn || (sheetOpen() !== (zone === Z.APPS || zone === Z.SETTINGS || zone === Z.EDIT || zone === Z.LANG || zone === Z.CITY || zone === Z.KEY || zone === Z.ABOUT))) return;
+      if (saverOn || sheetOpen() !== sheetZone(zone)) return;
       if (zone === Z.DRAWER && st.zone !== Z.DRAWER) return;
       if (zone !== Z.DRAWER && st.zone === Z.DRAWER && zone !== Z.SHELF) return;
       if (zone === Z.TOP && index < 3 && !picksShown()) return;   // the tabs are hidden without the picks
@@ -1565,6 +1790,7 @@
       else if (zone === Z.LANG) st.lang = index;
       else if (zone === Z.CITY) st.city = index;
       else if (zone === Z.KEY) st.key = index;
+      else if (zone === Z.TEXT) st.text = index;
       else if (zone === Z.CAMS) st.cam = index;
       else if (zone === Z.LIGHTS) st.light = index;
       updateFocus();
@@ -1586,11 +1812,11 @@
   // MARK: - Cameras: CamHi (Hipcam) snapshots beside the clock, and one full screen
 
   /**
-   * cameras in config.properties: a 2×2 grid of their snapshots right of the clock (where the clock is: without picks),
-   * each asked for again 2 s after the last one came; OK shows one full screen, a new snapshot as soon as the last is in.
-   * Snapshots, not video: the TV's player doesn't open these cameras' RTSP streams.
+   * The cameras (Home Settings, or cameras in config.properties): a 2×2 grid of their snapshots right of the clock (where
+   * the clock is: without picks), each asked for again 2 s after the last one came; OK shows one full screen, a new
+   * snapshot as soon as the last is in. Snapshots, not video: the TV's player doesn't open these cameras' RTSP streams.
    */
-  var CAMS = (CONFIG.cameras || []).slice(0, 4), CAM_EVERY = 2000, CAM_WAIT = 8000, camSeq = 0;
+  var CAMS = [], CAM_EVERY = 2000, CAM_WAIT = 8000, camSeq = 0, camRound = 0;
   var CAM_W = 494, CAM_H = 278, CAM_GAP = 20;   // home.css: #cams and .cam
 
   function camURL(cam) {
@@ -1625,23 +1851,30 @@
    * decoded pixels. The full-screen view is an img: there the full size is what's shown.
    */
   function snapshot(cam, to, done) {
+    loadShot(camURL(cam), function (shot) {
+      if (shot) {
+        cam.last = shot.src;   // for the full-screen view's first picture, from the cache
+        if (to.getContext) drawRounded(to, shot);
+        else to.src = shot.src;
+      }
+      setClass(to.parentNode, 'off', !shot);
+      done(!!shot);
+    });
+  }
+
+  /** done(the image) once all of it has come, or done(null) when it fails or takes longer than CAM_WAIT. */
+  function loadShot(url, done) {
     var shot = new Image(), over = false, timer = setTimeout(function () { finish(false); }, CAM_WAIT);
     function finish(ok) {
       if (over) return;
       over = true;
       clearTimeout(timer);
       shot.onload = shot.onerror = null;
-      if (ok) {
-        cam.last = shot.src;   // for the full-screen view's first picture, from the cache
-        if (to.getContext) drawRounded(to, shot);
-        else to.src = shot.src;
-      }
-      setClass(to.parentNode, 'off', !ok);
-      done(ok);
+      done(ok ? shot : null);
     }
     shot.onload = function () { finish(true); };
     shot.onerror = function () { finish(false); };
-    shot.src = camURL(cam);
+    shot.src = url;
   }
 
   function camsShown() { return CAMS.length > 0 && !cards.length; }
@@ -1651,9 +1884,12 @@
     return camsShown() && !saverOn && !sheetOpen() && st.zone !== Z.DRAWER && st.zone !== Z.CAM && !document.hidden;
   }
 
-  /** Once, at the start: each tile then keeps itself up to date. */
+  /** At the start, and again when the cameras change in Home Settings: each tile then keeps itself up to date. */
   function renderCams() {
-    var holder = $('cams');
+    var holder = $('cams'), round = ++camRound;
+    CAMS = Prefs.cameras().slice(0, MAX_CAMS).map(function (host) { return {host: host}; });
+    holder.innerHTML = '';
+    st.cam = Math.max(0, Math.min(st.cam, CAMS.length - 1));
     for (var i = 0; i < CAMS.length; i++) {
       var tile = el('div', 'cam', holder);
       tile.style.left = (i % 2) * (CAM_W + CAM_GAP) + 'px';
@@ -1663,14 +1899,15 @@
       canvas.height = CAM_H;
       hover(tile, Z.CAMS, i);
       // Half a second apart: all four at once while the app starts, some took longer than CAM_WAIT.
-      setTimeout(camLoop.bind(null, i), i * 500);
+      setTimeout(camLoop.bind(null, i, round), i * 500);
     }
   }
 
   /** One tile: its camera's next snapshot 2 s after the last one came (or didn't), while the grid is in sight. */
-  function camLoop(i) {
+  function camLoop(i, round) {
+    if (round !== camRound) return;   // the cameras changed: the new tiles have loops of their own
     var started = Date.now();
-    function again() { setTimeout(function () { camLoop(i); }, Math.max(0, CAM_EVERY - (Date.now() - started))); }
+    function again() { setTimeout(function () { camLoop(i, round); }, Math.max(0, CAM_EVERY - (Date.now() - started))); }
     if (camsLive()) snapshot(CAMS[i], $('cams').children[i].firstChild, again);
     else again();
   }
@@ -1983,9 +2220,9 @@
    * its Cancel or ↑ ↓ leave the field. Samsung's keyboard sends Done as 65376 and Cancel as 65385. True: handled here.
    */
   function typing(k) {
-    var sheet = st.zone === Z.CITY ? 'citypick' : st.zone === Z.KEY ? 'keypick' : '';
+    var sheet = st.zone === Z.CITY ? 'citypick' : st.zone === Z.KEY ? 'keypick' : st.zone === Z.TEXT ? 'textpick' : '';
     if (!sheet || !typingIn(sheet)) return false;
-    if (k === TV.keys.ok || k === 65376) { if (st.zone === Z.CITY) searchCity(); else saveKey(); }
+    if (k === TV.keys.ok || k === 65376) { if (st.zone === Z.CITY) searchCity(); else if (st.zone === Z.KEY) saveKey(); else saveEditor(); }
     else if (k === TV.keys.back || k === 27 || k === 65385) { closeField(sheet); updateFocus(); }
     else if (k === TV.keys.up || k === TV.keys.down) { closeField(sheet); move(0, k === TV.keys.up ? -1 : 1); }
     return true;   // anything else types into the field

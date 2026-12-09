@@ -1,7 +1,7 @@
 /*
- * Google Calendar under the clock (calendar_urls in config.properties): each calendar's "secret address in iCal
- * format", read every 15 minutes, and its events of the next 60 days, repeating ones expanded, for the home screen to
- * show the next few. ES5, as the rest of web/: no library reads iCal on these TVs.
+ * Google Calendar under the clock (Home Settings → Calendar, or calendar_urls in config.properties): each calendar's
+ * "secret address in iCal format", read every 15 minutes, and its events of the next 60 days, repeating ones expanded,
+ * for the home screen to show the next few. ES5, as the rest of web/: no library reads iCal on these TVs.
  *
  * Times: UTC ones ("...Z") are converted; ones with a TZID are taken as the TV's own time (Google writes the
  * calendar's time zone, the same as the TV's for a calendar kept where the TV is). Repeats: DAILY, WEEKLY (BYDAY),
@@ -181,35 +181,69 @@ var Calendar = (function () {
     return out.sort(function (a, b) { return a.at - b.at || (a.day ? -1 : 0) || (b.day ? 1 : 0); });
   }
 
+  /** The calendar's own name (X-WR-CALNAME, which Google writes), or ''. */
+  function calendarName(feed) {
+    var all = lines(feed);
+    for (var i = 0; i < all.length && all[i] !== 'BEGIN:VEVENT'; i++) {
+      var m = /^X-WR-CALNAME(?:;[^:]*)?:(.*)$/.exec(all[i]);
+      if (m) return text(m[1]).trim();
+    }
+    return '';
+  }
+
+  /** done(the feed's text, or null; the HTTP status, 0 without an answer). */
   function get(url, done) {
     var x = new XMLHttpRequest();
     x.open('GET', url, true);
     x.timeout = 30000;
-    x.onloadend = function () { done(x.status === 200 ? x.responseText : null); };
+    x.onloadend = function () {
+      var body = x.status === 200 ? x.responseText : null;
+      done(body !== null && body.indexOf('BEGIN:VCALENDAR') >= 0 ? body : null, x.status);
+    };
     x.send();
   }
 
-  /** Reads every feed again; the events change only when all of them answered (a failed one keeps the last). */
+  // Each calendar's last answer, by its address: {events, name}. One that fails keeps its last events.
+  var feeds = {}, seq = 0;
+
+  function keep(url, feed) { feeds[url] = {events: parse(feed), name: calendarName(feed)}; }
+
+  /** The events of the calendars in use (Home Settings, or calendar_urls), from their last answers. */
+  function update() {
+    var urls = Prefs.calendars(), events = [];
+    for (var url in feeds) if (feeds.hasOwnProperty(url) && urls.indexOf(url) < 0) delete feeds[url];
+    for (var i = 0; i < urls.length; i++) if (feeds[urls[i]]) events = events.concat(feeds[urls[i]].events);
+    upcoming = expand(events, Date.now());
+    for (var k = 0; k < listeners.length; k++) listeners[k]();
+  }
+
+  /** Reads every calendar again; the events change once all of them answered (or not). */
   function refresh() {
-    var urls = (window.CONFIG && CONFIG.calendars) || [], texts = [], left = urls.length, failed = false;
-    if (!left) return;
-    urls.forEach(function (url, i) {
-      get(url, function (body) {
-        if (body === null) failed = true;
-        texts[i] = body;
-        if (--left || failed) return;
-        var events = [];
-        for (var j = 0; j < texts.length; j++) events = events.concat(parse(texts[j]));
-        upcoming = expand(events, Date.now());
-        for (var k = 0; k < listeners.length; k++) listeners[k]();
+    var urls = Prefs.calendars(), left = urls.length, mine = ++seq;
+    if (!left) { update(); return; }
+    urls.forEach(function (url) {
+      get(url, function (feed) {
+        if (feed !== null) keep(url, feed);
+        if (--left === 0 && mine === seq) update();   // a later refresh (the list changed) has the last word
       });
     });
   }
 
-  if ((window.CONFIG && CONFIG.calendars || []).length) {
-    refresh();
-    setInterval(refresh, EVERY);
+  /**
+   * Reads an address typed in Home Settings before it's saved: done(null, the calendar's name), or done(error), with
+   * error.notCalendar when something answered with no calendar there (a 404 for a mistyped secret address).
+   */
+  function check(url, done) {
+    get(url, function (feed, status) {
+      if (feed !== null) { keep(url, feed); done(null, feeds[url].name); return; }
+      var err = new Error(status ? 'HTTP ' + status : 'no connection');
+      err.notCalendar = status >= 200 && status < 500;
+      done(err);
+    });
   }
+
+  refresh();
+  setInterval(refresh, EVERY);
 
   return {
     /** The next `count` events not over yet (one going on now first). */
@@ -220,6 +254,9 @@ var Calendar = (function () {
     },
     onChange: function (fn) { listeners.push(fn); },
     refresh: refresh,
+    check: check,
+    /** A calendar's own name, once it has answered ('' until then). */
+    name: function (url) { return feeds[url] ? feeds[url].name : ''; },
     // For tests: the reading and the expansion, without the network.
     parse: parse,
     expand: expand
