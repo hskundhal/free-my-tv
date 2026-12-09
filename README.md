@@ -139,6 +139,28 @@ You need a Samsung TV on Tizen, from 2015 or newer, and a computer on the same W
 
 This build takes your city from the TV's time zone (change it in *Home Settings* → *City*), and for the trending picks you type your [TMDB key](#the-tmdb-key) in *Home Settings* → *TMDB key*. To build it with your own `config.properties` instead, open the folder in Claude Code and say *"Install Free My TV on my Samsung TV at 192.168.1.50. I live in Lisbon."* It sets up Samsung's tools, and on 2023 and newer TVs you sign in to your Samsung account in the browser to make the certificate. Your signed build installs with `python3 tizen/install.py 192.168.1.50`, which needs only Python: no Tizen Studio, and no Rosetta on Apple Silicon Macs.
 
+### This fork: cameras, calendars, lights and birds
+
+<img src=".github/samsung/home.webp" width="880" alt="The Samsung home screen without picks: the clock and the next events, the weather, four cameras, and two birds on the shelf's apps">
+
+Without the picks (`picks=false`), this fork's home screen is for the house:
+
+- **Cameras:** up to four CamHi (Hipcam) cameras beside the clock, a new snapshot every 2 seconds; OK shows one full screen (`cameras`, `camera_user`, `camera_password`). When a camera's address changes, change it on the TV: *Home Settings* → *Camera 1* to *4*, or *Add a camera*. It's saved at once, and the sheet says whether the camera answers there.
+- **Calendars:** the next events under the clock, from Google Calendar (`calendar_urls`), or added on the TV: *Home Settings* → *Add a calendar*, with the calendar's *Secret address in iCal format*. The TV reads it before saving it, and shows the calendar's name.
+- **Lights:** Kasa and Govee lights and plugs as switches in their own card (`kasa_user`, `kasa_password`, `govee_key`, `lights`).
+- **Birds:** two little birds wander over the shelf's apps, hopping and tweeting; one standing on the app you move to flies off to another.
+- **Its own icon:** "Home" on white, in Netflix's red and Prime Video's blue (`tizen/icon.png`, drawn by `tools/make_art.py`).
+
+What you change on the TV stays there until a build brings other cameras or calendars in `config.properties`.
+
+<p>
+<img src=".github/samsung/settings.webp" width="290" alt="Home Settings: a row for each camera's address">
+<img src=".github/samsung/camera.webp" width="290" alt="A camera's address typed on the TV, saved, and the camera answering">
+<img src=".github/samsung/calendar.webp" width="290" alt="A calendar added on the TV, saved under its own name">
+</p>
+
+The screenshots show example cameras and a sample calendar.
+
 ## Settings
 
 The first values come from `config.properties`, created by the first build (Google TV, LG and Samsung use the same file). Most of them can also be changed on the TV, in *Free My TV* → *Home Settings*, and the TV's choice wins:
