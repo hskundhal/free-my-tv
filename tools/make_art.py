@@ -82,6 +82,25 @@ def font(px, weight=600):
     return f
 
 
+NETFLIX_RED, PRIME_BLUE = (229, 9, 20), (0, 168, 225)
+
+
+def home_word(size):
+    """Samsung's app icon: "Home" on a white squircle, "Ho" in Netflix's red and "me" in Prime Video's blue."""
+    s = size * 4
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    ImageDraw.Draw(img).rounded_rectangle((0, 0, s - 1, s - 1), radius=int(s * 0.23), fill=(255, 255, 255, 255))
+    d = ImageDraw.Draw(img)
+    f = font(int(s * 0.3), 800)
+    f = font(int(s * 0.3 * s * 0.76 / f.getlength("Home")), 800)   # the word across 76% of the width
+    box = d.textbbox((0, 0), "Home", font=f)
+    x = (s - (box[2] - box[0])) / 2 - box[0]
+    y = (s - (box[3] - box[1])) / 2 - box[1]
+    d.text((x, y), "Ho", font=f, fill=NETFLIX_RED + (255,))
+    d.text((x + f.getlength("Ho"), y), "me", font=f, fill=PRIME_BLUE + (255,))
+    return img.resize((size, size), Image.LANCZOS)
+
+
 def banner(w=640, h=360):
     s = 4
     img = gradient(w * s, h * s, angle=20).convert("RGBA")
@@ -109,4 +128,5 @@ if __name__ == "__main__":
     mark(512).save(os.path.join(site, "icon-512.png"))
     mark(180).save(os.path.join(site, "apple-touch-icon.png"))
     mark(64).save(os.path.join(site, "favicon-64.png"))
+    home_word(512).save(os.path.join(ROOT, "tizen/icon.png"))   # Samsung's Apps panel and Home bar
     print("ok")
